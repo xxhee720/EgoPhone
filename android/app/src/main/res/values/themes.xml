@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.EgoPhone" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#1E6F5C</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+    </style>
+</resources>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="EgoPhone Recorder"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <!-- 1. Session settings -->
+        <TextView style="@style/Section" android:text="1. Session" />
+
+        <EditText
+            android:id="@+id/editParticipant"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Participant ID (e.g., p01)"
+            android:inputType="text"
+            android:text="p01" />
+
+        <TextView style="@style/Label" android:text="Position" />
+        <Spinner android:id="@+id/spinPosition" style="@style/Pick" />
+
+        <TextView style="@style/Label" android:text="Side" />
+        <Spinner android:id="@+id/spinSide" style="@style/Pick" />
+
+        <TextView style="@style/Label" android:text="Task" />
+        <Spinner android:id="@+id/spinTask" style="@style/Pick" />
+
+        <TextView
+            android:id="@+id/textInstruction"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textColor="#1E6F5C" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <TextView style="@style/Label" android:text="Duration (s)  " />
+            <EditText
+                android:id="@+id/editDuration"
+                android:layout_width="80dp"
+                android:layout_height="wrap_content"
+                android:inputType="number" />
+        </LinearLayout>
+
+        <TextView style="@style/Label" android:text="Room" />
+        <Spinner android:id="@+id/spinRoom" style="@style/Pick" />
+
+        <!-- 2. Microphone setup -->
+        <TextView style="@style/Section" android:text="2. Microphones" />
+
+        <TextView style="@style/Label" android:text="Audio source" />
+        <Spinner android:id="@+id/spinSource" style="@style/Pick" />
+
+        <Button
+            android:id="@+id/btnMicCheck"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mic check: start" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Mic check 중에 휴대폰 아래쪽 마이크 구멍을 손가락으로 가볍게 문질러 보세요. 더 크게 움직이는 채널이 가슴에 닿는 채널이에요."
+            android:textSize="12sp" />
+
+        <TextView android:id="@+id/textLevel0" style="@style/Label" android:text="ch0: -" />
+        <ProgressBar android:id="@+id/bar0" style="@style/Meter" />
+        <TextView android:id="@+id/textLevel1" style="@style/Label" android:text="ch1: -" />
+        <ProgressBar android:id="@+id/bar1" style="@style/Meter" />
+
+        <TextView style="@style/Label" android:text="Chest (bottom) mic channel" />
+        <RadioGroup
+            android:id="@+id/radioChest"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <RadioButton android:id="@+id/radioCh0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ch0" android:checked="true" />
+            <RadioButton android:id="@+id/radioCh1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="ch1" />
+        </RadioGroup>
+
+        <!-- 3. Record -->
+        <TextView style="@style/Section" android:text="3. Record" />
+
+        <TextView
+            android:id="@+id/textCountdown"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="Ready"
+            android:textSize="40sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btnStart" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Start" />
+            <Button android:id="@+id/btnStop" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Stop early" android:enabled="false" />
+            <Button android:id="@+id/btnDiscard" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Discard last" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/textStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textSize="13sp" />
+
+        <!-- 4. Export -->
+        <TextView style="@style/Section" android:text="4. Export" />
+        <Button
+            android:id="@+id/btnExport"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Export all sessions (zip)" />
+
+        <!-- Device info -->
+        <TextView style="@style/Section" android:text="Device info" />
+        <TextView
+            android:id="@+id/textDevice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textIsSelectable="true"
+            android:textSize="11sp" />
+    </LinearLayout>
+</ScrollView>
