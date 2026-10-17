@@ -24,6 +24,9 @@ proposal 발표 전에 아래 네 가지 질문에 답하는 것이 목표예요
 4. 위쪽 마이크(보통 위 모서리) 구멍을 문지르기 → 다른 채널이 올라가는지 확인
 5. 아래쪽 마이크 채널을 **Chest (bottom) mic channel**에서 선택
 6. 두 채널이 항상 똑같이 움직이거나 ch1이 "mono"로 나오면, 소스를 `CAMCORDER` → `VOICE_RECOGNITION` → `MIC` 순서로 바꿔 다시 확인
+
+> 삼성 휴대폰은 대부분 UNPROCESSED를 지원하지 않아요(Device info에 `UNPROCESSED source supported: false`). 이때는 `CAMCORDER`부터 확인하세요.
+> Galaxy S10 5G (SM-G977N) 확인 결과: 두 채널 분리됨, **ch1 = 아래(가슴) 마이크, ch0 = 위 마이크**.
 7. 맨 아래 **Device info**를 스크린샷으로 남기기
 
 > 어떤 소스에서도 두 채널이 분리되지 않으면 알려주세요. 이어폰 마이크나 두 번째 휴대폰을 기준 마이크로 쓰는 대안으로 바꿔요.
