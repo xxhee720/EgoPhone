@@ -64,3 +64,33 @@ def breathing_imu(rate_bpm: float = 15.0, dur: float = 30.0, fs: float = 100.0, 
     x = 0.01 * rng.standard_normal(len(t))
     y = 0.01 * rng.standard_normal(len(t))
     return np.column_stack([t, x, y, z])
+
+
+def breath_with_crackles(sr: int, dur: float = 8.0, n_crackles: int = 0, seed: int = 3) -> np.ndarray:
+    """Breath-like band noise (slow 0.25 Hz envelope) plus short decaying 'pops'."""
+    rng = np.random.default_rng(seed)
+    n = int(sr * dur)
+    t = np.arange(n) / sr
+    env = 0.5 + 0.5 * np.sin(2 * np.pi * 0.25 * t) ** 2
+    sos = signal.butter(2, [100, 800], btype="band", fs=sr, output="sos")
+    x = signal.sosfilt(sos, rng.standard_normal(n)) * env * 0.02
+    k = int(0.004 * sr)
+    pop = np.sin(2 * np.pi * 500 * np.arange(k) / sr) * np.exp(-np.arange(k) / (0.001 * sr))
+    times = np.sort(rng.uniform(0.5, dur - 0.5, n_crackles))
+    # keep pops at least 60 ms apart so they can be counted individually
+    for tc in times:
+        i = int(tc * sr)
+        x[i:i + k] += 0.15 * pop
+    return x
+
+
+def cough_burst(sr: int, dur: float = 9.0, n: int = 3, gap: float = 3.0, seed: int = 4) -> np.ndarray:
+    """Broadband noise bursts (~0.35 s, fast attack, decay) as a stand-in for coughs."""
+    rng = np.random.default_rng(seed)
+    x = np.zeros(int(sr * dur))
+    L = int(0.35 * sr)
+    env = np.exp(-np.arange(L) / (0.08 * sr))
+    for i in range(n):
+        a = int((0.8 + i * gap) * sr)
+        x[a:a + L] += 0.4 * rng.standard_normal(L) * env
+    return x + 1e-4 * rng.standard_normal(len(x))

@@ -30,7 +30,7 @@ COL_L, COL_R = "#1e6f5c", "#d1603d"
 
 
 def analyse(s: Session) -> dict:
-    row = {"session": s.path.name, **{k: s.meta.get(k, "") for k in ("participant", "position", "side", "task", "device", "audio_source", "room")}}
+    row = {"session": s.path.name, **{k: s.meta.get(k, "") for k in ("participant", "position", "side", "task", "device", "audio_source", "room", "condition", "exam_id")}}
     row["duration_s"] = round(len(s.chest) / s.sr, 2)
     row["channels"] = s.audio.shape[1]
     if s.task_is_voice() and s.air is not None:
@@ -51,6 +51,11 @@ def analyse(s: Session) -> dict:
             fa = F.lpc_formants(seg_a, s.sr) if len(seg_a) > 1000 else []
             row["air_F1"], row["air_F2"] = (round(fa[0]) if len(fa) > 0 else ""), (round(fa[1]) if len(fa) > 1 else "")
             row["_tf"] = (f, h, coh)
+    if s.meta.get("task") in ("deep", "quiet"):
+        row["crackle_rate"] = round(F.crackle_rate(s.chest, s.sr), 1)
+    if s.meta.get("task") == "cough" and s.air is not None:
+        for k, v in F.cough_features(s.chest, s.air, s.sr).items():
+            row[k] = round(v, 2)
     imu = s.imu.get("linear") if "linear" in s.imu else s.imu.get("accel")
     if s.meta.get("task") == "rr" and imu is not None and len(imu) > 100:
         row["resp_rate_bpm"] = round(F.respiratory_rate(imu[:, 0], imu[:, 1:4]), 1)
@@ -122,7 +127,7 @@ def main(root: str, out_dir: str):
         r = analyse(s)
         rows.append(r)
         plot_session(s, r, out / f"fig_{s.path.name}.png")
-    keys = sorted({k for r in rows for k in r if not k.startswith("_")}, key=lambda k: (k.startswith(("gain", "snr", "chest", "air", "ego", "resp")), k))
+    keys = sorted({k for r in rows for k in r if not k.startswith("_")}, key=lambda k: (k.startswith(("gain", "snr", "chest", "air", "ego", "resp", "crackle", "cough")), k))
     with open(out / "features.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=keys)
         w.writeheader()

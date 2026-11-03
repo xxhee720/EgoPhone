@@ -17,8 +17,36 @@
             android:textSize="22sp"
             android:textStyle="bold" />
 
+        <!-- 0. Daily exam: guided sequence that fills in the fields below for each step -->
+        <TextView style="@style/Section" android:text="0. Daily exam (guided)" />
+
+        <CheckBox
+            android:id="@+id/checkWell"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checked="true"
+            android:text="I feel as usual today (use as baseline)" />
+
+        <TextView
+            android:id="@+id/textExamStep"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Tap Start daily exam. Mic check first if this is a new phone."
+            android:textColor="#1E6F5C"
+            android:textSize="16sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btnExam" android:layout_width="0dp" android:layout_weight="2" android:layout_height="wrap_content" android:text="Start daily exam" />
+            <Button android:id="@+id/btnExamBack" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Back" android:enabled="false" />
+            <Button android:id="@+id/btnExamEnd" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="End" android:enabled="false" />
+        </LinearLayout>
+
         <!-- 1. Session settings -->
-        <TextView style="@style/Section" android:text="1. Session" />
+        <TextView style="@style/Section" android:text="1. Session (manual)" />
 
         <EditText
             android:id="@+id/editParticipant"

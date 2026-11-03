@@ -6,6 +6,7 @@ import numpy as np
 
 from egophone import features as F
 from egophone import report
+from egophone import baseline as B
 from egophone import synth as S
 
 SR = 48000
@@ -87,6 +88,45 @@ def test_report_end_to_end():
         assert any(out.glob("fig_lr_*.png"))
         text = (out / "summary.md").read_text()
         assert "Respiratory rate" in text
+
+
+def test_crackle_candidates():
+    clean = F.crackle_rate(S.breath_with_crackles(SR, 8, 0), SR) * 8 / 60
+    pops = len(F.crackle_candidates(S.breath_with_crackles(SR, 8, 15, seed=9), SR))
+    print(f"  crackle candidates: none injected -> {clean:.0f}, 15 injected -> {pops}")
+    assert clean <= 2 and 11 <= pops <= 17, (clean, pops)
+
+
+def test_cough_whose():
+    """Own cough reaches the chest mic through the body; someone else's cough does not."""
+    air = S.cough_burst(SR)
+    own = F.cough_features(S.body(air, SR, cutoff=600, gain_db=-12), air, SR)
+    other = F.cough_features(S.body(air, SR, cutoff=600, gain_db=-40), air, SR)
+    print(f"  cough chest-air level: own {own['cough_body_db']:.1f} dB, other {other['cough_body_db']:.1f} dB, n={own['cough_n']:.0f}")
+    assert own["cough_n"] == 3 and own["cough_body_db"] - other["cough_body_db"] > 15
+
+
+def test_personal_baseline():
+    """6 usual days at both sides, then a day where only the left side 'consolidates'."""
+    rng = np.random.default_rng(0)
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d) / "sessions"
+        day0 = 1793000000000  # ms, some day in Oct 2026
+        for k in range(7):
+            ms = day0 + k * 86400000
+            for side in ("L", "R"):
+                sick = (k == 6 and side == "L")
+                cut = 900 if sick else 350 + rng.uniform(-25, 25)   # small day-to-day variation
+                air = S.voice(SR, 5, f0=rng.uniform(100, 180), level=rng.uniform(0.08, 0.4), seed=k * 10 + (side == "R"))
+                S.write_session(root / f"d{k}_{side}", SR, S.body(air, SR, cutoff=cut, seed=k + 50), air,
+                                {"participant": "p01", "position": "lower_side", "side": side, "task": "ee",
+                                 "start_wall_ms": ms, "condition": "unwell" if k == 6 else "usual"})
+        rows = B.main(str(root), str(Path(d) / "out"))
+        st = {r["side"]: r for r in rows}
+        print(f"  day 7: L change {st['L']['change']} dB (SDC {st['L']['sdc']}) -> {st['L']['status']}, "
+              f"R change {st['R']['change']} dB -> {st['R']['status']}")
+        assert st["L"]["status"] == "changed" and st["R"]["status"] == "usual"
+        assert any((Path(d) / "out").glob("trend_*.png"))
 
 
 if __name__ == "__main__":

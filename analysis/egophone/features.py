@@ -193,3 +193,70 @@ def respiratory_rate(t: np.ndarray, xyz: np.ndarray, lo: float = 0.1, hi: float 
 def asymmetry(left: dict[str, float], right: dict[str, float]) -> dict[str, float]:
     """Right minus left, per band (dB). Near 0 for a healthy, symmetric chest."""
     return {k: right[k] - left[k] for k in left if k in right}
+
+
+# ---------------------------------------------------------------------------
+# Crackles (heuristic candidates) and voluntary cough
+# ---------------------------------------------------------------------------
+
+def crackle_candidates(chest: np.ndarray, sr: int, thresh_db: float = 10.0,
+                       lo: float = 100.0, hi: float = 2000.0) -> np.ndarray:
+    """Times (s) of short transients in the chest channel that could be crackles.
+
+    Crackles are brief (< 20 ms) pops on top of the slower breath sound. We take the
+    100-2000 Hz band, compute a 5 ms energy envelope, subtract a 200 ms running median
+    (the breath sound), and keep peaks that stand `thresh_db` above it. This is a simple
+    candidate counter for tracking change against a personal baseline, not a classifier.
+    """
+    from scipy.ndimage import median_filter
+    y = bandpass(chest, sr, lo, hi)
+    hop = 0.0025
+    t, e = frame_rms(y, sr, win_s=0.005, hop_s=hop)
+    db = 20 * np.log10(e)
+    base = median_filter(db, size=int(0.2 / hop) | 1, mode="nearest")
+    peaks, _ = signal.find_peaks(db - base, height=thresh_db, distance=int(0.02 / hop))
+    return t[peaks]
+
+
+def crackle_rate(chest: np.ndarray, sr: int, **kw) -> float:
+    """Crackle candidates per minute of recording."""
+    return float(len(crackle_candidates(chest, sr, **kw)) / (len(chest) / sr) * 60)
+
+
+def cough_events(air: np.ndarray, sr: int, thresh_db: float = 20.0) -> list[tuple[int, int]]:
+    """Loud bursts on the air channel (sample ranges), merged if closer than 0.3 s."""
+    mask = voiced_mask(air, sr, thresh_db=thresh_db, min_dur_s=0.08)
+    segs = _segments(mask)
+    merged: list[list[int]] = []
+    for a, b in segs:
+        if merged and a - merged[-1][1] < int(0.3 * sr):
+            merged[-1][1] = b
+        else:
+            merged.append([a, b])
+    return [(a, b) for a, b in merged]
+
+
+def cough_features(chest: np.ndarray, air: np.ndarray, sr: int) -> dict[str, float]:
+    """Features of a voluntary-cough recording.
+
+    - cough_n: number of cough bursts
+    - cough_body_db: chest-minus-air level during coughs. The user's own cough reaches the
+      chest mic through the body, so this is high for the wearer and low for a cough from
+      someone else in the room (two mics tell whose cough it is).
+    - cough_idx: the egophony-style index computed with the cough as a broadband test signal.
+    """
+    ev = cough_events(air, sr)
+    out = {"cough_n": float(len(ev))}
+    if not ev:
+        return out
+    lv = [20 * np.log10(np.sqrt(np.mean(chest[a:b] ** 2)) / (np.sqrt(np.mean(air[a:b] ** 2)) + 1e-12) + 1e-12)
+          for a, b in ev]
+    out["cough_body_db"] = float(np.mean(lv))
+    mask = np.zeros(len(air), dtype=bool)
+    for a, b in ev:
+        mask[a:b] = True
+    f, h, coh = transfer_function(chest, air, sr, mask, nperseg=1024)
+    g = band_gains(f, h, coh=coh)
+    if not any(np.isnan(v) for v in g.values()):
+        out["cough_idx"] = egophony_index(g)
+    return out

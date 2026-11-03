@@ -1,6 +1,6 @@
 # EgoPhone
 
-**A smartphone self-exam for pneumonia.** EgoPhone turns a phone into a physician's hands and ears: it measures key chest-exam findings (egophony, crackles, respiratory rate) with the phone's own microphones and motion sensors.
+**A smartphone pneumonia self-exam for people with chronic lung disease.** EgoPhone measures key chest-exam findings (egophony, crackles, respiratory rate) with the phone's own two microphones and motion sensors, and compares each day with the user's **own baseline** instead of with other people.
 
 CSED404 Mobile & Ubiquitous Computing (POSTECH, Fall 2026) term project, Team CSH.
 
@@ -27,7 +27,9 @@ Open the `android/` folder in Android Studio and run on a phone (minSdk 26).
 - Records 48 kHz 16-bit **stereo** audio (selectable source: UNPROCESSED, VOICE_RECOGNITION, CAMCORDER, MIC)
 - Mic check with live per-channel levels to find the channel touching the skin
 - Logs linear acceleration, gravity, gyroscope and accelerometer at the fastest rate on a `HandlerThread`, in the Assignment #1 CSV format `class,timestamp_us,x,y,z`
-- Guided tasks (`ee`, `ah`, `hum`, `deep`, `quiet`, `rr`, `background`) with a 3-s delayed start, a sync beep, and early stop
+- **Daily exam** (v0.2): a guided 11-step sequence (about 5 min) that records every site and task in a fixed order, with a "usual / unwell" flag for the personal baseline
+- Remembers the audio source and chest channel found with Mic check
+- Tasks (`ee`, `ah`, `hum`, `deep`, `quiet`, `rr`, `background`, `cough`, `blow`) with a 3-s delayed start, a sync beep, and early stop
 - Saves one folder per recording and exports all sessions as a zip
 
 Session folder:
@@ -51,12 +53,18 @@ python -m egophone.report <sessions_dir> <out>   # analyse exported sessions
 
 Features per recording: voiced segments (from the air mic), H1 transfer function air→chest with coherence gating, band gains (100–3200 Hz), per-band chest SNR, an egophony index (400–1600 Hz gain minus 100–400 Hz gain), LPC formants, and respiratory rate from the IMU. Left/right pairs give per-band asymmetry.
 
-On synthetic signals, changing the speaker's pitch and loudness moves the dual-mic egophony index by about 0.1 dB, while a chest-only, max-normalised spectrum (as in prior work) moves by about 15 dB. This is a simulation check of the method, not a physiological result.
+Also: crackle candidates per minute (deep breathing), cough features (number of coughs, chest-minus-air level that tells the user's own cough from someone else's, and a transfer index with the cough as a broadband test signal).
+
+**Personal baseline** (`python -m egophone.baseline <sessions_dir> <out>`): averages each day's recordings per site and task, builds a baseline from the days marked "usual", and flags a day as *changed* when it leaves the 95% day-to-day range (smallest detectable change, SDC = 1.96 · sd · √(1 + 1/n)). See `docs/daily_exam.md`.
+
+The tests in `analysis/tests` run on synthetic signals only. They check that the code does what it should; they are not physiological results.
 
 ## Status
 
 - [x] Recorder app (first version)
 - [x] Analysis pipeline with synthetic tests
-- [ ] Feasibility recordings on real phones (`docs/feasibility_test.md`)
+- [x] Galaxy S10 5G: two mics record separately (CAMCORDER source)
+- [x] App v0.2: daily exam mode; analysis: personal baseline, crackle candidates, cough features
+- [ ] Daily recordings for at least 7 days (`docs/daily_exam.md`)
 - [ ] Crackle detector (ICBHI / KAUH)
 - [ ] On-device analysis and finding-level report
