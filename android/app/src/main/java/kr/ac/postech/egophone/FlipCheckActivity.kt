@@ -32,9 +32,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.abs
 import kotlin.math.acos
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
@@ -71,11 +69,21 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
 
     // flip detection from the rotation sensor
     private var rotationSensor: Sensor? = null
-    private val lastQ = FloatArray(4)
+    private val rot = FloatArray(9)
+    private val lastY = FloatArray(3)          // where the phone's long axis (bottom -> top) points, world frame
     private var haveQ = false
-    private var refQ: FloatArray? = null       // orientation at the end of the normal recording
+    private var refY: FloatArray? = null       // long axis during the normal recording
+    private var recStartY: FloatArray? = null  // long axis when the current recording started
+    private var movedDeg = 0f                  // largest change of direction during the current recording
+    private var movedMax = 0f                  // ... over both recordings of this check
     private var steadySince = 0L
-    private var turnAngle = 0
+    private var alignErr = 180                 // degrees away from the exact flip
+
+    private companion object {
+        const val ALIGN_TOL_DEG = 12f      // "exactly flipped" means within this angle of the opposite direction
+        const val ALIGN_FULL_DEG = 30f     // error shown at the edge of the bubble level
+        const val MOVED_WARN_DEG = 10f     // moving more than this during a recording is reported
+    }
 
     private var st = St.SETUP
     private var child = false
@@ -114,6 +122,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var panelTurn: View
     private lateinit var textAngle: TextView
     private lateinit var barAngle: ProgressBar
+    private lateinit var align: AlignView
     private lateinit var panelResult: View
     private lateinit var textDot: TextView
     private lateinit var textVerdict: TextView
@@ -163,6 +172,8 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         panelTurn = findViewById(R.id.panelTurn)
         textAngle = findViewById(R.id.textAngle)
         barAngle = findViewById(R.id.barAngle)
+        align = findViewById(R.id.align)
+        align.tolerance = ALIGN_TOL_DEG / ALIGN_FULL_DEG
         panelResult = findViewById(R.id.panelResult)
         textDot = findViewById(R.id.textDot)
         textVerdict = findViewById(R.id.textVerdict)
@@ -274,7 +285,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
             dirN?.deleteRecursively()
             dirF?.deleteRecursively()
         }
-        currentDir = null; dirN = null; dirF = null; clipN = null; clipF = null; pendingClip = null; refQ = null
+        currentDir = null; dirN = null; dirF = null; clipN = null; clipF = null; pendingClip = null; refY = null
         st = St.SETUP
         render()
     }
@@ -291,6 +302,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         if (!ensureMicPermission()) { textBody.setText(R.string.need_mic); return }
         prefs.edit().putInt("fc_site", siteIndex()).apply()
         flipId = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
+        movedMax = 0f
         startStep(false)
     }
 
@@ -336,6 +348,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         }
         imu = SensorLogger(sensorManager).also { it.start(dir, Protocol.task("ee").classId) }
         currentDir = dir
+        recStartY = null; movedDeg = 0f
         recordStartWallMs = System.currentTimeMillis()
         if (!flipped) startWallN = recordStartWallMs
         st = if (flipped) St.REC_F else St.REC_N
@@ -375,7 +388,8 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         imu = null
         tone?.startTone(ToneGenerator.TONE_PROP_ACK, 200)
         val dir = currentDir ?: return
-        if (!flipped) refQ = if (haveQ) lastQ.clone() else null
+        if (!flipped) refY = if (haveQ) lastY.clone() else null
+        movedMax = maxOf(movedMax, movedDeg)
         writeMeta(dir, flipped, res, rates)
         st = if (flipped) St.CHECK_F else St.CHECK_N
         render()
@@ -410,7 +424,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         pendingClip = null
         if (!flipped) {
             clipN = clip; dirN = currentDir; currentDir = null
-            steadySince = 0L; turnAngle = 0
+            steadySince = 0L; alignErr = 180
             st = St.TURN
             render()
             say(getString(R.string.tts_turn))
@@ -452,6 +466,8 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         textNumbers.text = numbers + "\n" + getString(R.string.numbers_k, r.indexMismatch)
         val notes = ArrayList<String>()
         if (v.mismatchUnusual) notes.add(getString(R.string.note_k_odd))
+        if (movedMax > MOVED_WARN_DEG) notes.add(getString(R.string.note_moved, movedMax.roundToInt()))
+        if (refY != null && alignErr > ALIGN_TOL_DEG) notes.add(getString(R.string.note_align, alignErr))
         val disagree = FlipAnalyzer.Issue.MICS_DISAGREE
         if (disagree in FlipAnalyzer.issues(n, child) || disagree in FlipAnalyzer.issues(f, child)) notes.add(getString(R.string.note_coherence))
         notes.add(getString(R.string.disclaimer))
@@ -464,24 +480,53 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}
 
+    /** Angle in degrees between two unit vectors. */
+    private fun angleDeg(a: FloatArray, b: FloatArray): Float {
+        val dot = (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]).toDouble()
+        return Math.toDegrees(acos(dot.coerceIn(-1.0, 1.0))).toFloat()
+    }
+
     /**
-     * The rotation sensor gives the phone's orientation as a quaternion. The angle between
-     * the orientation at the end of the first recording and now is 2*acos(|q0 . q|).
-     * Close to 180 degrees for 0.8 s means the phone was turned upside down and is held still.
+     * Flip guidance. The rotation sensor tells where the phone's long axis (bottom edge ->
+     * top edge) points. An exact flip means: the axis now points exactly the opposite way to
+     * the first recording, so the top mic sits where the bottom mic was and nothing else changed.
+     *
+     *  - alignErr: angle between the current axis and that target direction.
+     *  - The error is also split into two sideways components to move the dot of the bubble level.
+     *  - Within ALIGN_TOL_DEG for 0.8 s -> the second recording starts by itself.
+     *  - During a recording, the largest change of direction is kept as "moved".
      */
     override fun onSensorChanged(event: SensorEvent) {
         val v = event.values
-        SensorManager.getQuaternionFromVector(lastQ, if (v.size > 4) v.copyOf(4) else v)
+        SensorManager.getRotationMatrixFromVector(rot, if (v.size > 4) v.copyOf(4) else v)
+        lastY[0] = rot[1]; lastY[1] = rot[4]; lastY[2] = rot[7]   // second column = device y axis in the world
         haveQ = true
+        if (st == St.REC_N || st == St.REC_F) {
+            val start = recStartY
+            if (start == null) recStartY = lastY.clone() else movedDeg = maxOf(movedDeg, angleDeg(start, lastY))
+            return
+        }
         if (st != St.TURN) return
-        val ref = refQ ?: return
-        var dot = 0.0
-        for (i in 0..3) dot += ref[i] * lastQ[i]
-        turnAngle = Math.toDegrees(2.0 * acos(min(1.0, abs(dot)))).roundToInt()
-        barAngle.progress = turnAngle
-        textAngle.text = getString(R.string.turn_angle, turnAngle)
+        val ref = refY ?: return
+        val t = floatArrayOf(-ref[0], -ref[1], -ref[2])           // target direction
+        alignErr = angleDeg(t, lastY).roundToInt()
+        // two directions at right angles to the target: "sideways" (u) and "up/down" (w)
+        var ux = t[1]; var uy = -t[0]; var uz = 0f                 // u = t x up, with up = (0, 0, 1)
+        var un = Math.sqrt((ux * ux + uy * uy).toDouble()).toFloat()
+        if (un < 0.2f) { ux = 0f; uy = t[2]; uz = -t[1]; un = Math.sqrt((uy * uy + uz * uz).toDouble()).toFloat() }  // phone held vertically: use up = (1, 0, 0)
+        ux /= un; uy /= un; uz /= un
+        // w = u x t, so that pointing the phone too far up moves the dot up
+        val wx = uy * t[2] - uz * t[1]; val wy = uz * t[0] - ux * t[2]; val wz = ux * t[1] - uy * t[0]
+        val scale = Math.sin(Math.toRadians(ALIGN_FULL_DEG.toDouble())).toFloat()
+        val ex = (lastY[0] * ux + lastY[1] * uy + lastY[2] * uz) / scale
+        val ey = (lastY[0] * wx + lastY[1] * wy + lastY[2] * wz) / scale
+        val near = alignErr < 90
+        val ok = alignErr <= ALIGN_TOL_DEG
+        align.set(ex, ey, ok, near)
+        barAngle.progress = 180 - alignErr
+        textAngle.text = if (near) getString(R.string.turn_angle, alignErr) else getString(R.string.turn_far)
         val now = System.currentTimeMillis()
-        if (turnAngle >= 140) {
+        if (ok) {
             if (steadySince == 0L) steadySince = now
             else if (now - steadySince > 800) {
                 steadySince = 0L
@@ -570,7 +615,8 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
                 textTitle.setText(R.string.turn_title)
                 textBody.setText(bodyTurn)
                 barAngle.progress = 0
-                textAngle.text = if (rotationSensor == null || refQ == null) getString(R.string.turn_no_sensor) else getString(R.string.turn_angle, 0)
+                align.set(0f, 0f, false, false)
+                textAngle.text = if (rotationSensor == null || refY == null) getString(R.string.turn_no_sensor) else getString(R.string.turn_far)
             }
             St.DONE -> {}
         }
@@ -606,7 +652,10 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
             put("flip_id", flipId)
             put("study_session", flipId)
             put("rep", 1)
-            if (flipped) put("flip_angle_deg", turnAngle)
+            // orientation log, to test later whether alignment and stillness matter for the result
+            if (flipped) put("flip_axis_error_deg", alignErr)
+            put("moved_deg", Math.round(movedDeg * 10f) / 10.0)
+            if (haveQ) put("tilt_deg", Math.round(Math.toDegrees(acos(lastY[2].toDouble().coerceIn(-1.0, 1.0))) * 10.0) / 10.0)
             put("start_wall_ms", recordStartWallMs)
             put("sample_rate", res?.sampleRate ?: Protocol.SAMPLE_RATE)
             put("channels", res?.channels ?: 0)

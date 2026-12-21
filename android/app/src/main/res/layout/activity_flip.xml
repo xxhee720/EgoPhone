@@ -44,7 +44,9 @@
 
             <!-- Waiting for the flip -->
             <LinearLayout android:id="@+id/panelTurn" style="@style/Card" android:visibility="gone">
-                <TextView android:id="@+id/textAngle" style="@style/Body" android:layout_marginTop="0dp" android:textStyle="bold" />
+                <!-- Bubble level: the centre means the phone points exactly the opposite way to recording 1 -->
+                <kr.ac.postech.egophone.AlignView android:id="@+id/align" android:layout_width="match_parent" android:layout_height="170dp" />
+                <TextView android:id="@+id/textAngle" style="@style/Body" android:layout_marginTop="0dp" android:gravity="center" android:textStyle="bold" />
                 <ProgressBar android:id="@+id/barAngle" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="8dp" android:max="180" android:progressDrawable="@drawable/progress_teal" />
             </LinearLayout>
 
