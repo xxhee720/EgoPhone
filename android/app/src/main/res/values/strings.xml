@@ -43,16 +43,23 @@
     <string name="step_label">Step %1$d of %2$d</string>
     <string name="setup_title">Get ready</string>
     <string name="setup_body_self">Sit in a quiet room and remove the phone case. You will say “ee” twice: first with the bottom edge of the phone on your chest, then with the top edge.</string>
-    <string name="setup_body_child">Find a quiet room and remove the phone case. You hold the phone on your child\'s chest while your child says “ee”, twice.</string>
+    <string name="setup_body_child">Find a quiet room and remove the phone case. You hold the phone on your child while your child says “ee”, twice. With a helper, the back can be measured too.</string>
     <string name="side_left">Left</string>
     <string name="side_right">Right</string>
+    <string name="body_front">front</string>
+    <string name="body_back">back</string>
+    <string name="place_chest">chest</string>
+    <string name="place_back">back</string>
+    <string name="guide_back">Back</string>
     <string name="body_mirror">Shown as in a mirror. Tap a dot to choose the place.</string>
-    <string name="body_facing">Shown as you face your child. Tap a dot to choose the place.</string>
+    <string name="body_facing">Front as you face your child, back as seen from behind. Tap a dot to choose the place.</string>
     <string-array name="site_hints">
         <item>Two finger-widths below the left collarbone</item>
         <item>Two finger-widths below the right collarbone</item>
         <item>Left side of the lower ribs, below the armpit</item>
         <item>Right side of the lower ribs, below the armpit</item>
+        <item>Left of the spine, just below the shoulder blade</item>
+        <item>Right of the spine, just below the shoulder blade</item>
     </string-array>
     <string name="step_label_site">Step %1$d of %2$d · %3$s</string>
     <string name="label_site">Where is the phone placed?</string>
@@ -64,6 +71,8 @@
         <item>Upper chest, right</item>
         <item>Lower side, left</item>
         <item>Lower side, right</item>
+        <item>Lower back, left</item>
+        <item>Lower back, right</item>
     </string-array>
     <string-array name="test_labels">
         <item>None</item>
@@ -73,7 +82,7 @@
         <item>Load on the chest (LD)</item>
     </string-array>
     <string name="n_title_self">Bottom edge on your chest</string>
-    <string name="n_title_child">Bottom edge on your child\'s chest</string>
+    <string name="n_title_child">Bottom edge on your child\'s %1$s</string>
     <string name="n_body_self">Press the bottom edge on the marked spot. After the beep, say one long, steady “ee” until the second beep.</string>
     <string name="n_body_child">Hold the bottom edge on the marked spot. After the beep, ask your child to say a long “ee”.</string>
     <string name="count_title">Get ready…</string>
@@ -82,7 +91,7 @@
     <string name="analysing">Checking the recording…</string>
     <string name="turn_title">Turn the phone upside down</string>
     <string name="turn_body_self">Put the TOP edge on the same spot, pointing exactly the opposite way. Move the dot into the circle; recording then starts by itself.</string>
-    <string name="turn_body_child">Put the TOP edge on the same spot on your child\'s chest, pointing exactly the opposite way. Move the dot into the circle; recording then starts by itself.</string>
+    <string name="turn_body_child">Put the TOP edge on the same spot on your child\'s %1$s, pointing exactly the opposite way. Move the dot into the circle; recording then starts by itself.</string>
     <string name="turn_angle">%1$d° off the exact flip</string>
     <string name="turn_no_sensor">Tap the button when the phone is turned.</string>
     <string name="turn_detected">Exactly flipped. Hold still.</string>
@@ -112,7 +121,7 @@
 
     <!-- Spoken guide -->
     <string name="tts_n_self">Put the bottom edge on your chest. After the beep, say ee.</string>
-    <string name="tts_n_child">Put the bottom edge on your child\'s chest. After the beep, your child says ee.</string>
+    <string name="tts_n_child">Put the bottom edge on your child\'s %1$s. After the beep, your child says ee.</string>
     <string name="tts_turn">Now turn the phone upside down, and put the top edge on the same spot.</string>
     <string name="tts_f">Good. After the beep, say ee again.</string>
 </resources>

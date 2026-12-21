@@ -64,7 +64,11 @@ object Protocol {
     )
 
     /** Sites offered in the flip check (position to side), in the order of R.array.site_labels. */
-    val flipSites = listOf("upper_chest" to "L", "upper_chest" to "R", "lower_side" to "L", "lower_side" to "R")
+    val flipSites = listOf("upper_chest" to "L", "upper_chest" to "R", "lower_side" to "L", "lower_side" to "R",
+        "lower_back" to "L", "lower_back" to "R")
+
+    /** The first four sites can be reached alone; the back needs a second person (caregiver mode). */
+    const val SELF_SITES = 4
 
     /** Research test conditions, in the order of R.array.test_labels ("" = none). */
     val testConditions = listOf("", "IN", "EX", "NL", "LD")
