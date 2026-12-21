@@ -14,6 +14,13 @@
     <string name="home_trend_empty">검사 결과가 여기에 표시됩니다</string>
     <string name="home_change">바꾸기</string>
     <string name="f_title">폰 위쪽을 같은 자리에</string>
+    <string name="home_manage">검사 기록 관리</string>
+    <string name="manage_delete_last">마지막 검사 삭제</string>
+    <string name="manage_reset">기준선 초기화</string>
+    <string name="reset_confirm">이 사람의 검사 %1$d건이 앱에서 모두 지워집니다. 녹음 파일은 폰에 남습니다.</string>
+    <string name="btn_reset">초기화</string>
+    <string name="reset_done">기준선을 초기화했습니다</string>
+    <string name="deleted_last">마지막 검사를 삭제했습니다</string>
     <string name="home_start">검사 시작</string>
     <string name="home_import">녹음 불러오기</string>
     <string name="home_import_running">녹음을 분석하는 중…</string>

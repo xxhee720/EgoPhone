@@ -58,6 +58,34 @@ class HistoryStore(private val ctx: Context) {
         return list
     }
 
+    private val prefs get() = ctx.getSharedPreferences("egophone", Context.MODE_PRIVATE)
+
+    /**
+     * Start one person's baseline again: all of that person's checks leave the history.
+     * The recordings stay on the phone for research; the time of the reset is remembered so
+     * that "Import recordings" does not bring the old checks back. Returns how many were removed.
+     */
+    fun reset(profile: String): Int {
+        val list = load()
+        val n = list.count { it.profile == profile }
+        list.removeAll { it.profile == profile }
+        save(list)
+        prefs.edit().putLong("reset_ms_$profile", System.currentTimeMillis()).apply()
+        return n
+    }
+
+    /** Remove the newest check of one person at one site (for a check that went wrong). */
+    fun removeLast(profile: String, site: String): Boolean {
+        val list = load()
+        val last = list.lastOrNull { it.profile == profile && it.site == site } ?: return false
+        list.remove(last)
+        save(list)
+        val gone = HashSet(prefs.getStringSet("deleted_ids", emptySet()) ?: emptySet())
+        gone.add(last.id)
+        prefs.edit().putStringSet("deleted_ids", gone).apply()
+        return true
+    }
+
     private class Rec(val dir: File, val flipped: Boolean, val rep: Int, val wallMs: Long, val bottomCh: Int, val trim: Double)
 
     /**
@@ -80,6 +108,8 @@ class HistoryStore(private val ctx: Context) {
             val bottom = m.optInt("chest_channel", 0)
             val trim = m.optDouble("trim_start_s", FlipAnalyzer.TRIM_START_S)
             val key: String; val flipped: Boolean; val rep: Int
+            val who = if (m.has("flip_id")) m.optString("profile", "self") else "self"
+            if (wall <= prefs.getLong("reset_ms_$who", 0L)) continue        // recorded before that person's reset
             if (m.has("flip_id")) {
                 flipped = m.optString("orientation") == "flipped"
                 rep = 1
@@ -94,16 +124,18 @@ class HistoryStore(private val ctx: Context) {
             groups.getOrPut(key) { ArrayList() }.add(Rec(dir, flipped, rep, wall, bottom, trim))
         }
         val out = ArrayList<Entry>()
+        val deleted = prefs.getStringSet("deleted_ids", emptySet()) ?: emptySet()
         for ((key, recs) in groups) {
             val p = key.split("|")
             val child = p[1] == "child"
             val normal = recs.filter { !it.flipped }.sortedBy { it.rep }
             val flip = recs.filter { it.flipped }.sortedBy { it.rep }
             for (i in 0 until minOf(normal.size, flip.size)) {
+                val id = if (p[0] == "app") p[4] else "$key|$i"
+                if (id in deleted) continue                                 // removed by hand: do not bring it back
                 val a = analyse(normal[i]) ?: continue
                 val b = analyse(flip[i]) ?: continue
                 val r = FlipAnalyzer.combine(a, b, child)
-                val id = if (p[0] == "app") p[4] else "$key|$i"
                 out.add(Entry(id, normal[i].wallMs, p[1], p[2], p[3], r.index, r.indexNaive, r.indexMismatch, p[0]))
             }
         }

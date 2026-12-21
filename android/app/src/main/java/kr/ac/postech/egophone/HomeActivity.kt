@@ -81,6 +81,7 @@ class HomeActivity : AppCompatActivity() {
                 .setPositiveButton(R.string.ok, null).show()
         }
         btnImport.setOnClickListener { importRecordings() }
+        findViewById<TextView>(R.id.textManage).setOnClickListener { manageChecks() }
     }
 
     override fun onResume() {
@@ -122,6 +123,31 @@ class HomeActivity : AppCompatActivity() {
         else getString(R.string.numbers, last.index, v.mean, v.limit)
         textStatusDetail.text = "$time\n$numbers"
         trend.show(mine, v.mean, v.limit, last.id)
+    }
+
+    /** Delete the last check, or start this person's baseline again (after asking). */
+    private fun manageChecks() {
+        val profile = prefs.getString("profile", "self") ?: "self"
+        val siteMax = if (profile == "child") Protocol.flipSites.size else Protocol.SELF_SITES
+        val siteIdx = prefs.getInt("fc_site", 0).let { if (it in 0 until siteMax) it else 0 }
+        val site = Protocol.flipSites[siteIdx].let { "${it.first}_${it.second}" }
+        val items = arrayOf(getString(R.string.manage_delete_last), getString(R.string.manage_reset))
+        AlertDialog.Builder(this).setTitle(R.string.home_manage).setItems(items) { _, which ->
+            if (which == 0) {
+                if (history.removeLast(profile, site)) Toast.makeText(this, R.string.deleted_last, Toast.LENGTH_SHORT).show()
+                refresh()
+            } else {
+                val n = history.load().count { it.profile == profile }
+                AlertDialog.Builder(this).setTitle(R.string.manage_reset)
+                    .setMessage(getString(R.string.reset_confirm, n))
+                    .setNegativeButton(R.string.btn_cancel, null)
+                    .setPositiveButton(R.string.btn_reset) { _, _ ->
+                        history.reset(profile)
+                        Toast.makeText(this, R.string.reset_done, Toast.LENGTH_SHORT).show()
+                        refresh()
+                    }.show()
+            }
+        }.show()
     }
 
     /** Analyse the saved recordings on a background thread and add them to the history. */

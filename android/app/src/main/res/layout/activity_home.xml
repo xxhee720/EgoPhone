@@ -35,6 +35,7 @@
                 <TextView android:id="@+id/textStatusDetail" style="@style/Body" android:text="@string/home_last_none_sub" android:textColor="@color/muted" />
                 <ProgressBar android:id="@+id/progressBaseline" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="14dp" android:max="3" android:progressDrawable="@drawable/progress_teal" />
                 <TextView android:id="@+id/textBaseline" style="@style/Caption" android:layout_marginTop="6dp" />
+                <TextView android:id="@+id/textManage" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:clickable="true" android:focusable="true" android:paddingTop="8dp" android:paddingBottom="4dp" android:text="@string/home_manage" android:textColor="@color/teal" android:textSize="14sp" />
             </LinearLayout>
 
             <!-- Trend -->
