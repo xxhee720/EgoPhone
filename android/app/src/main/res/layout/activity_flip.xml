@@ -1,70 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One check on one screen, no scrolling: the picture of the current step fills the middle. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <!-- Where am I in the check -->
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="20dp" android:paddingRight="8dp" android:paddingTop="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingLeft="20dp" android:paddingRight="8dp" android:paddingTop="8dp">
         <TextView android:id="@+id/textStepLabel" style="@style/Caption" android:layout_width="0dp" android:layout_weight="1" android:textSize="15sp" />
         <Button android:id="@+id/btnCancel" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/btn_cancel" android:textAllCaps="false" />
     </LinearLayout>
     <ProgressBar android:id="@+id/progressSteps" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginLeft="20dp" android:layout_marginRight="20dp" android:max="4" android:progressDrawable="@drawable/progress_teal" />
 
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="20dp" android:paddingRight="20dp" android:paddingTop="12dp" android:paddingBottom="12dp">
+    <TextView android:id="@+id/textTitle" style="@style/Title" android:layout_marginTop="14dp" android:paddingLeft="20dp" android:paddingRight="20dp" />
+    <TextView android:id="@+id/textBody" style="@style/Body" android:paddingLeft="20dp" android:paddingRight="20dp" android:visibility="gone" />
 
-            <!-- Picture of how to hold the phone -->
-            <kr.ac.postech.egophone.GuideView android:id="@+id/guide" android:layout_width="match_parent" android:layout_height="230dp" />
-
-            <TextView android:id="@+id/textTitle" style="@style/Title" android:layout_marginTop="10dp" />
-            <TextView android:id="@+id/textBody" style="@style/Body" />
-
-            <!-- Before the first recording -->
-            <LinearLayout android:id="@+id/panelSetup" style="@style/Card">
-                <TextView style="@style/Caption" android:text="@string/label_site" />
-                <!-- Tap a dot on the body to choose the place; the spinner only keeps the choice -->
-                <kr.ac.postech.egophone.BodyView android:id="@+id/body" android:layout_width="match_parent" android:layout_height="250dp" android:layout_marginTop="6dp" />
-                <TextView android:id="@+id/textSiteName" style="@style/Body" android:gravity="center" android:textColor="@color/teal" android:textSize="19sp" android:textStyle="bold" />
-                <TextView android:id="@+id/textSiteHint" style="@style/Caption" android:layout_marginTop="4dp" android:gravity="center" />
-                <Spinner android:id="@+id/spinSite" android:layout_width="match_parent" android:layout_height="52dp" android:visibility="gone" />
-                <CheckBox android:id="@+id/checkUsual" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:checked="true" android:textSize="17sp" />
-                <TextView android:id="@+id/textAdvanced" style="@style/Caption" android:layout_marginTop="6dp" android:clickable="true" android:focusable="true" android:paddingTop="8dp" android:paddingBottom="8dp" android:text="@string/advanced" android:textColor="@color/teal" />
-                <Spinner android:id="@+id/spinTest" android:layout_width="match_parent" android:layout_height="52dp" android:visibility="gone" />
-            </LinearLayout>
-
-            <!-- Countdown and recording -->
-            <LinearLayout android:id="@+id/panelLive" style="@style/Card" android:visibility="gone">
-                <TextView android:id="@+id/textCountdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="@color/teal" android:textSize="56sp" android:textStyle="bold" />
-                <ProgressBar android:id="@+id/progressTime" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="8dp" android:max="100" android:progressDrawable="@drawable/progress_teal" />
-                <TextView android:id="@+id/textLevel" style="@style/Caption" android:layout_marginTop="12dp" />
-                <ProgressBar android:id="@+id/barLevel" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="4dp" android:max="100" android:progressDrawable="@drawable/progress_teal" />
-            </LinearLayout>
-
-            <!-- Waiting for the flip -->
-            <LinearLayout android:id="@+id/panelTurn" style="@style/Card" android:visibility="gone">
-                <!-- Bubble level: the centre means the phone points exactly the opposite way to recording 1 -->
-                <kr.ac.postech.egophone.AlignView android:id="@+id/align" android:layout_width="match_parent" android:layout_height="170dp" />
-                <TextView android:id="@+id/textAngle" style="@style/Body" android:layout_marginTop="0dp" android:gravity="center" android:textStyle="bold" />
-                <ProgressBar android:id="@+id/barAngle" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="8dp" android:max="180" android:progressDrawable="@drawable/progress_teal" />
-            </LinearLayout>
-
-            <!-- Result -->
-            <LinearLayout android:id="@+id/panelResult" style="@style/Card" android:visibility="gone">
+    <!-- The big picture: one of these is visible at a time -->
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginLeft="16dp" android:layout_marginRight="16dp" android:layout_marginTop="8dp">
+        <kr.ac.postech.egophone.BodyView android:id="@+id/body" android:layout_width="match_parent" android:layout_height="match_parent" />
+        <kr.ac.postech.egophone.GuideView android:id="@+id/guide" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+        <kr.ac.postech.egophone.AlignView android:id="@+id/align" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+        <ScrollView android:id="@+id/panelResult" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone">
+            <LinearLayout style="@style/Card" android:layout_marginTop="4dp">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                    <TextView android:id="@+id/textDot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="10dp" android:text="●" android:textSize="26sp" />
-                    <TextView android:id="@+id/textVerdict" style="@style/Title" android:layout_width="0dp" android:layout_weight="1" android:textSize="26sp" />
+                    <TextView android:id="@+id/textDot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="10dp" android:text="●" android:textSize="28sp" />
+                    <TextView android:id="@+id/textVerdict" style="@style/Title" android:layout_width="0dp" android:layout_weight="1" android:textSize="27sp" />
                 </LinearLayout>
                 <TextView android:id="@+id/textExplain" style="@style/Body" />
-                <kr.ac.postech.egophone.TrendView android:id="@+id/trend" android:layout_width="match_parent" android:layout_height="170dp" android:layout_marginTop="12dp" />
+                <kr.ac.postech.egophone.TrendView android:id="@+id/trend" android:layout_width="match_parent" android:layout_height="210dp" android:layout_marginTop="14dp" />
                 <TextView android:id="@+id/textNumbers" style="@style/Caption" android:layout_marginTop="8dp" />
                 <TextView android:id="@+id/textNotes" style="@style/Caption" android:layout_marginTop="8dp" />
             </LinearLayout>
-        </LinearLayout>
-    </ScrollView>
+        </ScrollView>
+    </FrameLayout>
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="20dp" android:paddingRight="20dp" android:paddingTop="8dp" android:paddingBottom="16dp">
+    <!-- Under the picture: only what the current step needs -->
+    <LinearLayout android:id="@+id/panelSetup" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="20dp" android:paddingRight="20dp">
+        <TextView android:id="@+id/textSiteName" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="@color/teal" android:textSize="21sp" android:textStyle="bold" />
+        <TextView android:id="@+id/textSiteHint" style="@style/Caption" android:layout_marginTop="2dp" android:gravity="center" />
+        <CheckBox android:id="@+id/checkUsual" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:minHeight="48dp" android:checked="true" android:textSize="16sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:id="@+id/textAdvanced" android:layout_width="wrap_content" android:layout_height="wrap_content" android:clickable="true" android:focusable="true" android:paddingTop="6dp" android:paddingBottom="6dp" android:text="@string/advanced" android:textColor="@color/muted" android:textSize="13sp" />
+            <Spinner android:id="@+id/spinTest" android:layout_width="0dp" android:layout_height="44dp" android:layout_weight="1" android:visibility="gone" />
+        </LinearLayout>
+        <Spinner android:id="@+id/spinSite" android:layout_width="match_parent" android:layout_height="1dp" android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/panelLive" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="20dp" android:paddingRight="20dp" android:visibility="gone">
+        <TextView android:id="@+id/textCountdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="@color/teal" android:textSize="52sp" android:textStyle="bold" />
+        <ProgressBar android:id="@+id/progressTime" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="10dp" android:max="100" android:progressDrawable="@drawable/progress_teal" />
+        <TextView android:id="@+id/textLevel" style="@style/Caption" android:layout_marginTop="8dp" android:gravity="center" />
+        <ProgressBar android:id="@+id/barLevel" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="6dp" android:layout_marginTop="4dp" android:max="100" android:progressDrawable="@drawable/progress_teal" />
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/panelTurn" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="20dp" android:paddingRight="20dp" android:visibility="gone">
+        <TextView android:id="@+id/textAngle" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="@color/teal" android:textSize="20sp" android:textStyle="bold" />
+        <ProgressBar android:id="@+id/barAngle" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="1dp" android:max="180" android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="20dp" android:paddingRight="20dp" android:paddingTop="10dp" android:paddingBottom="14dp">
         <Button android:id="@+id/btnPrimary" style="@style/BigButton" android:text="@string/btn_start" />
         <Button android:id="@+id/btnSecondary" style="@style/Widget.Material3.Button.TextButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAllCaps="false" android:visibility="gone" />
     </LinearLayout>

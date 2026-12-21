@@ -65,8 +65,9 @@ class BodyView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nu
             fh = hw / 0.36f
             cx[0] = width * 0.25f; cx[1] = width * 0.75f
         } else {
-            fh = height - 16f * d
-            hw = fh * 0.36f
+            // as tall as fits, but leave room at both sides for the "Left" / "Right" labels
+            hw = minOf((height - 16f * d) * 0.36f, (width / 2f - 26f * d) / 1.25f)
+            fh = hw / 0.36f
             cx[0] = width / 2f; cx[1] = width / 2f
         }
     }

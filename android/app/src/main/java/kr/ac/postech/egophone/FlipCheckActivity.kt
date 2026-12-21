@@ -302,7 +302,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
     // ---------- the check ----------
 
     private fun begin() {
-        if (!ensureMicPermission()) { textBody.setText(R.string.need_mic); return }
+        if (!ensureMicPermission()) { textBody.setText(R.string.need_mic); show(textBody, true); return }
         prefs.edit().putInt("fc_site", siteIndex()).apply()
         flipId = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         movedMax = 0f
@@ -347,6 +347,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
             dir.deleteRecursively()
             resetToSetup()
             textBody.text = getString(R.string.err_audio, err)
+            show(textBody, true)
             return
         }
         imu = SensorLogger(sensorManager).also { it.start(dir, Protocol.task("ee").classId) }
@@ -582,7 +583,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
     private fun showSite(i: Int) {
         textSiteName.text = resources.getStringArray(R.array.site_labels)[i]
         val how = resources.getStringArray(R.array.site_hints)[i]
-        textSiteHint.text = how + "\n" + getString(if (child) R.string.body_facing else R.string.body_mirror)
+        textSiteHint.text = how
     }
 
     private fun render() {
@@ -598,29 +599,29 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         else getString(R.string.step_label_site, if (step <= 1) 1 else 2, 2, resources.getStringArray(R.array.site_labels)[siteIndex()])
         guide.flipped = step == 2 || step == 3
         guide.showTurn = st == St.TURN
-        show(guide, st != St.DONE && st != St.SETUP)   // first screen: the body picture; then: how to hold the phone
+        // one big picture per step: where to place it, how to hold it, the flip guide, or the result
+        val retry = st == St.RETRY_N || st == St.RETRY_F
+        show(body, st == St.SETUP)
+        show(guide, st != St.SETUP && st != St.TURN && st != St.DONE)
+        show(align, st == St.TURN)
         show(textTitle, st != St.DONE)
-        show(textBody, st != St.DONE)
+        show(textBody, retry)                          // text only when something has to be explained
         show(panelSetup, st == St.SETUP)
         show(panelLive, st == St.COUNT_N || st == St.REC_N || st == St.CHECK_N || st == St.COUNT_F || st == St.REC_F || st == St.CHECK_F)
         show(panelTurn, st == St.TURN)
         show(panelResult, st == St.DONE)
 
-        val bodyN = if (child) R.string.n_body_child else R.string.n_body_self
-        val bodyTurn = if (child) getString(R.string.turn_body_child, place()) else getString(R.string.turn_body_self)
         guide.chestLabel = if (siteIndex() >= Protocol.SELF_SITES) getString(R.string.guide_back) else getString(R.string.guide_chest)
         val recTitle = if (child) R.string.rec_title_child else R.string.rec_title_self
         when (st) {
-            St.SETUP -> { textTitle.setText(R.string.setup_title); textBody.setText(if (child) R.string.setup_body_child else R.string.setup_body_self) }
-            St.COUNT_N -> { textTitle.text = if (child) getString(R.string.n_title_child, place()) else getString(R.string.n_title_self); textBody.setText(bodyN) }
-            St.REC_N -> { textTitle.setText(recTitle); textBody.setText(bodyN) }
-            St.COUNT_F -> { textTitle.setText(R.string.count_title); textBody.text = bodyTurn }
-            St.REC_F -> { textTitle.setText(recTitle); textBody.text = bodyTurn }
+            St.SETUP -> textTitle.setText(R.string.label_site)
+            St.COUNT_N -> textTitle.text = if (child) getString(R.string.n_title_child, place()) else getString(R.string.n_title_self)
+            St.REC_N, St.REC_F -> textTitle.setText(recTitle)
+            St.COUNT_F -> textTitle.setText(R.string.f_title)
             St.CHECK_N, St.CHECK_F -> { textTitle.setText(R.string.analysing); textBody.text = "" }
             St.RETRY_N, St.RETRY_F -> { textTitle.setText(R.string.issue_title); textBody.text = issueText }
             St.TURN -> {
                 textTitle.setText(R.string.turn_title)
-                textBody.text = bodyTurn
                 barAngle.progress = 0
                 align.set(0f, 0f, false, false)
                 textAngle.text = if (rotationSensor == null || refY == null) getString(R.string.turn_no_sensor) else getString(R.string.turn_far)

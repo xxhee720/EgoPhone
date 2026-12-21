@@ -12,6 +12,8 @@
     <string name="home_baseline_ready">기준선 준비됨 (평소 검사 %1$d번)</string>
     <string name="home_trend_title">최근 검사 · %1$s</string>
     <string name="home_trend_empty">검사 결과가 여기에 표시됩니다</string>
+    <string name="home_change">바꾸기</string>
+    <string name="f_title">폰 위쪽을 같은 자리에</string>
     <string name="home_start">검사 시작</string>
     <string name="home_import">녹음 불러오기</string>
     <string name="home_import_running">녹음을 분석하는 중…</string>

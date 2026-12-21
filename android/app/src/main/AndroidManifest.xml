@@ -11,9 +11,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EgoPhone">
 
-        <!-- v0.3: the user-facing app starts on the home screen -->
+        <!-- The app starts by asking who is being checked -->
         <activity
-            android:name=".HomeActivity"
+            android:name=".WelcomeActivity"
             android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>
@@ -21,6 +21,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".HomeActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <activity
             android:name=".FlipCheckActivity"

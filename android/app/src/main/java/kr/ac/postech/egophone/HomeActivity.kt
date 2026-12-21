@@ -34,15 +34,14 @@ object VerdictUi {
 }
 
 /**
- * First screen: choose who is checked (myself or my child), see the last result and the
- * trend, and start a check. The research recorder from v0.2 is one tap away.
+ * The page of one person (chosen on the first screen): the last result, the baseline, the
+ * trend, and the button that starts a check. The research recorder from v0.2 is one tap away.
  */
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var prefs: SharedPreferences
     private lateinit var history: HistoryStore
-    private lateinit var cardSelf: View
-    private lateinit var cardChild: View
+    private lateinit var textProfile: TextView
     private lateinit var textDot: TextView
     private lateinit var textStatusTitle: TextView
     private lateinit var textStatusDetail: TextView
@@ -58,8 +57,7 @@ class HomeActivity : AppCompatActivity() {
         prefs = getSharedPreferences("egophone", MODE_PRIVATE)
         history = HistoryStore(this)
 
-        cardSelf = findViewById(R.id.cardSelf)
-        cardChild = findViewById(R.id.cardChild)
+        textProfile = findViewById(R.id.textProfile)
         textDot = findViewById(R.id.textDot)
         textStatusTitle = findViewById(R.id.textStatusTitle)
         textStatusDetail = findViewById(R.id.textStatusDetail)
@@ -71,8 +69,7 @@ class HomeActivity : AppCompatActivity() {
         trend.emptyText = getString(R.string.home_trend_empty)
         progressBaseline.max = Baseline.MIN_CHECKS
 
-        cardSelf.setOnClickListener { setProfile("self") }
-        cardChild.setOnClickListener { setProfile("child") }
+        findViewById<Button>(R.id.btnChange).setOnClickListener { finish() }     // back to "who is being checked?"
         findViewById<Button>(R.id.btnStart).setOnClickListener {
             startActivity(Intent(this, FlipCheckActivity::class.java))
         }
@@ -91,16 +88,10 @@ class HomeActivity : AppCompatActivity() {
         refresh()
     }
 
-    private fun setProfile(p: String) {
-        prefs.edit().putString("profile", p).apply()
-        refresh()
-    }
-
     /** Redraw everything from the saved history for the chosen person and site. */
     private fun refresh() {
         val profile = prefs.getString("profile", "self") ?: "self"
-        cardSelf.setBackgroundResource(if (profile == "self") R.drawable.bg_card_selected else R.drawable.bg_card)
-        cardChild.setBackgroundResource(if (profile == "child") R.drawable.bg_card_selected else R.drawable.bg_card)
+        textProfile.setText(if (profile == "child") R.string.profile_child else R.string.profile_self)
 
         // the back sites exist only in the caregiver mode
         val siteMax = if (profile == "child") Protocol.flipSites.size else Protocol.SELF_SITES

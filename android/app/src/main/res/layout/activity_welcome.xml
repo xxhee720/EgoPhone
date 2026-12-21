@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First screen: the picture fills the space that is left; the only choice is who is being checked -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:paddingLeft="20dp"
+    android:paddingRight="20dp"
+    android:paddingTop="28dp"
+    android:paddingBottom="20dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/app_name"
+        android:textColor="@color/teal"
+        android:textSize="34sp"
+        android:textStyle="bold" />
+
+    <TextView style="@style/Caption" android:text="@string/home_tagline" android:textSize="16sp" />
+
+    <kr.ac.postech.egophone.HeroView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1" />
+
+    <TextView style="@style/Caption" android:layout_marginTop="16dp" android:text="@string/home_who" android:textSize="16sp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/cardSelf"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginRight="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:minHeight="104dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_self" android:textColor="@color/ink" android:textSize="22sp" android:textStyle="bold" />
+            <TextView style="@style/Caption" android:layout_marginTop="4dp" android:text="@string/profile_self_sub" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/cardChild"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginLeft="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_card"
+            android:clickable="true"
+            android:focusable="true"
+            android:minHeight="104dp"
+            android:orientation="vertical"
+            android:padding="16dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_child" android:textColor="@color/ink" android:textSize="22sp" android:textStyle="bold" />
+            <TextView style="@style/Caption" android:layout_marginTop="4dp" android:text="@string/profile_child_sub" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <TextView style="@style/Caption" android:layout_marginTop="14dp" android:text="@string/disclaimer" />
+</LinearLayout>
