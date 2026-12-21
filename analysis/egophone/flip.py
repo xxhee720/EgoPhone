@@ -506,11 +506,13 @@ def run(root: str | Path, out: str | Path, main_site: str = "upper_chest_L") -> 
 
     with open(out / "clips.csv", "w", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["folder", "kind", "study", "orient", "cond", "rep", "site", "task", "voiced_s", "clipped"]
+        w.writerow(["folder", "kind", "study", "orient", "cond", "rep", "site", "task", "voiced_s", "clipped",
+                    "flip_axis_error_deg", "moved_deg", "tilt_deg"]
                    + [f"gain_{b}" for b in BAND_KEYS] + [f"coh_{b}" for b in BAND_KEYS] + list(INDEX_DEFS))
         for c in clips:
             w.writerow([c.session.path.name, c.kind, c.study, c.orient, c.cond, c.rep, c.site, c.task,
                         f"{c.voiced_s:.1f}", f"{c.clip_frac:.4f}"]
+                       + [c.session.meta.get(k_, "") for k_ in ("flip_axis_error_deg", "moved_deg", "tilt_deg")]
                        + [f"{c.gains[b]:.2f}" for b in BAND_KEYS] + [f"{c.coh[b]:.2f}" for b in BAND_KEYS]
                        + [f"{c.index(n):.2f}" for n in INDEX_DEFS])
 
