@@ -12,6 +12,27 @@ When the phone's bottom edge is pressed on the chest, the bottom mic hears the v
 
 Prior work on vocal resonance (Thomas et al., IEEE EMBC 2018) used an electronic stethoscope, compared patients against healthy people, and set voice loudness aside because it varies across speakers. EgoPhone addresses that with a per-recording reference from the second mic.
 
+## v0.3: on-device flip check (December)
+
+The app now runs the whole loop on the phone: guided recording, analysis, quality check,
+personal baseline and result.
+
+- **Home** (`HomeActivity`): choose who is checked (myself, or my child with a caregiver holding
+  the phone), last result, baseline progress, trend chart.
+- **Flip check** (`FlipCheckActivity`): "ee" with the bottom edge on the chest, the phone detects
+  the 180° turn with its rotation sensor, "ee" with the top edge, then the result. Spoken guide,
+  per-recording quality gate (too short, too quiet, distorted).
+- **Analysis on the phone** (`Dsp`, `FlipAnalyzer`, `Baseline`): the same band gains, flip
+  correction (`Hb = (normal + flipped) / 2`, `k = (normal - flipped) / 2`) and baseline rule as
+  the Python pipeline. On the same synthetic recordings the two agree within 0.1 dB.
+- **Research recorder** (`MainActivity`): the v0.2 screen, unchanged, one tap from Home.
+- English by default, Korean when the phone is set to Korean.
+
+The child mode shortens the recording and leaves out the 100-200 Hz band (children's voices are
+higher). It has not been tested on children.
+
+Study protocol and analysis: `docs/flip_study.md`, `python -m egophone.flip <sessions> out/`.
+
 ## Repository layout
 
 ```

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="teal">#1E6F5C</color>
+    <color name="teal_soft">#E6F4F0</color>
+    <color name="mint">#6CD6BD</color>
+    <color name="coral">#FC5230</color>
+    <color name="coral_soft">#FFEDE8</color>
+    <color name="ink">#1F2933</color>
+    <color name="muted">#6B7785</color>
+    <color name="line">#E3E7EC</color>
+    <color name="page">#F4F7F6</color>
+    <color name="card">#FFFFFF</color>
+</resources>

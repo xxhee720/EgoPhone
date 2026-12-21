@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_tagline">매일 하는 폐 자가 검사</string>
+    <string name="home_who">누구를 검사하나요?</string>
+    <string name="profile_self">나</string>
+    <string name="profile_self_sub">내가 폰을 대고 “이—” 소리를 냅니다</string>
+    <string name="profile_child">아이</string>
+    <string name="profile_child_sub">보호자가 폰을 대고, 아이가 “이—” 소리를 냅니다</string>
+    <string name="home_last_none">아직 검사 기록이 없습니다</string>
+    <string name="home_last_none_sub">평소 컨디션인 날의 첫 3번 검사가 기준선이 됩니다.</string>
+    <string name="home_baseline_progress">기준선: 평소 검사 %2$d번 중 %1$d번 완료</string>
+    <string name="home_baseline_ready">기준선 준비됨 (평소 검사 %1$d번)</string>
+    <string name="home_trend_title">최근 검사 · %1$s</string>
+    <string name="home_trend_empty">검사 결과가 여기에 표시됩니다</string>
+    <string name="home_start">검사 시작</string>
+    <string name="home_import">녹음 불러오기</string>
+    <string name="home_import_running">녹음을 분석하는 중…</string>
+    <string name="home_import_done">검사 %1$d건을 불러왔습니다</string>
+    <string name="home_research">연구용 녹음기</string>
+    <string name="home_how">작동 방식</string>
+    <string name="how_text">1. 폰 아래쪽을 가슴에 대고 “이—” 소리를 냅니다. 마이크 하나는 몸을 통과한 목소리를, 다른 하나는 공기 중의 목소리를 듣습니다.\n\n2. 폰을 위아래로 뒤집고 한 번 더 “이—” 소리를 냅니다. 두 녹음을 비교하면 두 마이크의 차이가 사라집니다.\n\n3. 앱이 오늘 값을 평소 컨디션인 날의 검사와 비교합니다. 오늘이 평소와 다른지만 알려 줍니다.</string>
+    <string name="disclaimer">EgoPhone은 진단을 하지 않습니다. 오늘이 평소와 다른지만 알려 줍니다.</string>
+    <string name="ok">확인</string>
+
+    <string name="verdict_usual">평소 범위 안입니다</string>
+    <string name="verdict_different">평소와 다릅니다</string>
+    <string name="verdict_building">기준선을 만드는 중입니다</string>
+    <string name="explain_usual">오늘 값이 지금까지의 평소 검사 범위 안에 있습니다.</string>
+    <string name="explain_different">확인을 위해 한 번 더 검사하세요. 계속 다르고 증상이 있으면 진료를 고려하세요.</string>
+    <string name="explain_building">평소 검사 %2$d번 중 %1$d번이 저장되었습니다. 그 뒤부터는 검사할 때마다 이 기준선과 비교합니다.</string>
+    <string name="explain_not_usual">이번 검사는 평소 컨디션으로 표시하지 않아서 기준선에 넣지 않았습니다.</string>
+    <string name="numbers">오늘 %1$+.1f dB    평소 %2$+.1f dB    한계 ±%3$.1f dB</string>
+    <string name="numbers_building">오늘 %1$+.1f dB</string>
+    <string name="numbers_k">뒤집기로 제거한 마이크 차이: %1$+.1f dB</string>
+    <string name="note_k_odd">두 마이크가 평소와 다르게 동작했습니다. 대는 위치를 확인하고 케이스를 벗긴 뒤 다시 검사하세요.</string>
+    <string name="note_coherence">이번 검사에서 두 마이크의 소리가 잘 맞지 않았습니다. 더 조용한 곳에서 하면 좋습니다.</string>
+
+    <string name="step_label">%2$d단계 중 %1$d단계</string>
+    <string name="setup_title">준비</string>
+    <string name="setup_body_self">조용한 방에 앉아 폰 케이스를 벗기세요. “이—” 소리를 두 번 냅니다. 처음에는 폰 아래쪽을, 다음에는 폰 위쪽을 가슴에 댑니다.</string>
+    <string name="setup_body_child">조용한 방에서 폰 케이스를 벗기세요. 보호자가 아이 가슴에 폰을 대고, 아이가 “이—” 소리를 두 번 냅니다.</string>
+    <string name="label_site">폰을 어디에 대나요?</string>
+    <string name="check_usual_self">오늘 평소와 같은 컨디션입니다</string>
+    <string name="check_usual_child">아이가 오늘 평소와 같아 보입니다</string>
+    <string name="advanced">실험 조건 (연구용)</string>
+    <string-array name="site_labels">
+        <item>왼쪽 가슴 위</item>
+        <item>오른쪽 가슴 위</item>
+        <item>왼쪽 옆구리 아래</item>
+        <item>오른쪽 옆구리 아래</item>
+    </string-array>
+    <string-array name="test_labels">
+        <item>없음</item>
+        <item>끝까지 들이쉼 (IN)</item>
+        <item>내쉰 뒤 (EX)</item>
+        <item>하중 없음 (NL)</item>
+        <item>가슴에 하중 (LD)</item>
+    </string-array>
+    <string name="n_title_self">폰 아래쪽을 가슴에</string>
+    <string name="n_title_child">폰 아래쪽을 아이 가슴에</string>
+    <string name="n_body_self">표시한 자리에 폰 아래쪽을 대고 누르세요. 삐 소리 후 두 번째 삐 소리가 날 때까지 “이—”를 같은 높이로 길게 내세요.</string>
+    <string name="n_body_child">표시한 자리에 폰 아래쪽을 대세요. 삐 소리 후 아이에게 “이—”를 길게 내게 하세요.</string>
+    <string name="count_title">준비하세요…</string>
+    <string name="rec_title_self">“이—” 소리를 내세요…</string>
+    <string name="rec_title_child">아이가 “이—” 소리를 냅니다…</string>
+    <string name="analysing">녹음을 확인하는 중…</string>
+    <string name="turn_title">폰을 위아래로 뒤집으세요</string>
+    <string name="turn_body_self">폰 위쪽을 같은 자리에 대세요. 폰이 뒤집히면 녹음이 자동으로 시작됩니다.</string>
+    <string name="turn_body_child">폰 위쪽을 아이 가슴의 같은 자리에 대세요. 폰이 뒤집히면 녹음이 자동으로 시작됩니다.</string>
+    <string name="turn_angle">%1$d° 회전</string>
+    <string name="turn_no_sensor">폰을 뒤집은 뒤 버튼을 누르세요.</string>
+    <string name="turn_detected">뒤집힌 것을 확인했습니다. 그대로 계세요.</string>
+    <string name="edge_bottom">아래쪽</string>
+    <string name="edge_top">위쪽</string>
+    <string name="guide_chest">가슴</string>
+    <string name="guide_skin">몸을 통과한 소리</string>
+    <string name="guide_air">공기 중의 목소리</string>
+    <string name="btn_start">시작</string>
+    <string name="btn_turned">뒤집었어요. 녹음</string>
+    <string name="btn_retry">다시 하기</string>
+    <string name="btn_use_anyway">그대로 사용</string>
+    <string name="btn_done">완료</string>
+    <string name="btn_again">다시 검사</string>
+    <string name="btn_cancel">취소</string>
+    <string name="issue_title">다시 녹음해 주세요</string>
+    <string name="issue_short">“이—” 소리가 너무 짧았습니다. 두 번째 삐 소리가 날 때까지 길게 내세요.</string>
+    <string name="issue_quiet">목소리가 너무 작았습니다. 조금 더 크게 내세요.</string>
+    <string name="issue_clipped">소리가 마이크에 너무 컸습니다. 조금 더 작게 내세요.</string>
+    <string name="level_good">목소리 크기: 좋습니다</string>
+    <string name="level_low">목소리 크기: 조금 더 크게</string>
+    <string name="err_audio">마이크를 시작할 수 없습니다: %1$s</string>
+    <string name="need_mic">녹음하려면 마이크 권한이 필요합니다.</string>
+
+    <string name="tts_n_self">폰 아래쪽을 가슴에 대세요. 삐 소리 후에 이 소리를 길게 내세요.</string>
+    <string name="tts_n_child">폰 아래쪽을 아이 가슴에 대세요. 삐 소리 후에 아이가 이 소리를 길게 냅니다.</string>
+    <string name="tts_turn">이제 폰을 위아래로 뒤집어서, 위쪽을 같은 자리에 대세요.</string>
+    <string name="tts_f">좋습니다. 삐 소리 후에 이 소리를 한 번 더 내세요.</string>
+</resources>
