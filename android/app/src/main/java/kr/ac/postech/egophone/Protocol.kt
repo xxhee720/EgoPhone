@@ -63,6 +63,16 @@ object Protocol {
         ExamStep("mouth", "C", "blow", 8),
     )
 
+    /** Sites offered in the flip check (position to side), in the order of R.array.site_labels. */
+    val flipSites = listOf("upper_chest" to "L", "upper_chest" to "R", "lower_side" to "L", "lower_side" to "R")
+
+    /** Research test conditions, in the order of R.array.test_labels ("" = none). */
+    val testConditions = listOf("", "IN", "EX", "NL", "LD")
+
+    /** Length of one "ee" in the flip check. Children cannot hold a tone as long as adults. */
+    const val FLIP_SECONDS_ADULT = 8
+    const val FLIP_SECONDS_CHILD = 5
+
     const val SAMPLE_RATE = 48000
     const val COUNTDOWN_S = 3          // delayed start
     const val BEEP_DELAY_MS = 300L     // sync beep after audio starts (for two-phone alignment)

@@ -417,7 +417,7 @@ class MainActivity : AppCompatActivity() {
             put("device", "${Build.MANUFACTURER} ${Build.MODEL}")
             put("android_sdk", Build.VERSION.SDK_INT)
             put("microphones", SessionStore.microphones(audioManager))
-            put("app_version", "0.2.0")
+            put("app_version", "0.3.0")
             res?.error?.let { put("audio_error", it) }
         }
         store.writeMeta(dir, meta)

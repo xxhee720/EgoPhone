@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.EgoPhone" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">#1E6F5C</item>
+        <item name="colorPrimary">@color/teal</item>
         <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/page</item>
     </style>
 </resources>

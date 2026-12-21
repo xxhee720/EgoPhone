@@ -11,8 +11,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.EgoPhone">
 
+        <!-- v0.3: the user-facing app starts on the home screen -->
         <activity
-            android:name=".MainActivity"
+            android:name=".HomeActivity"
             android:exported="true"
             android:screenOrientation="portrait">
             <intent-filter>
@@ -20,6 +21,17 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".FlipCheckActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
+        <!-- Research recorder from v0.2 (manual recordings, daily exam, mic check, export) -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

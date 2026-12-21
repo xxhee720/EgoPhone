@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp"
+            android:paddingTop="24dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="@color/teal"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView style="@style/Caption" android:text="@string/home_tagline" android:textSize="16sp" />
+
+            <!-- Who is being checked: two large choices -->
+            <TextView style="@style/Caption" android:layout_marginTop="22dp" android:text="@string/home_who" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/cardSelf"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginRight="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:minHeight="96dp"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_self" android:textColor="@color/ink" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView style="@style/Caption" android:layout_marginTop="4dp" android:text="@string/profile_self_sub" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/cardChild"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginLeft="6dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:minHeight="96dp"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/profile_child" android:textColor="@color/ink" android:textSize="20sp" android:textStyle="bold" />
+                    <TextView style="@style/Caption" android:layout_marginTop="4dp" android:text="@string/profile_child_sub" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Last result -->
+            <LinearLayout style="@style/Card">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <TextView android:id="@+id/textDot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginRight="10dp" android:text="●" android:textColor="@color/muted" android:textSize="22sp" />
+                    <TextView android:id="@+id/textStatusTitle" style="@style/Title" android:layout_width="0dp" android:layout_weight="1" android:text="@string/home_last_none" android:textSize="22sp" />
+                </LinearLayout>
+                <TextView android:id="@+id/textStatusDetail" style="@style/Body" android:text="@string/home_last_none_sub" android:textColor="@color/muted" />
+                <ProgressBar android:id="@+id/progressBaseline" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="14dp" android:max="3" android:progressDrawable="@drawable/progress_teal" />
+                <TextView android:id="@+id/textBaseline" style="@style/Caption" android:layout_marginTop="6dp" />
+            </LinearLayout>
+
+            <!-- Trend -->
+            <LinearLayout style="@style/Card">
+                <TextView android:id="@+id/textTrendTitle" style="@style/Caption" />
+                <kr.ac.postech.egophone.TrendView android:id="@+id/trend" android:layout_width="match_parent" android:layout_height="170dp" android:layout_marginTop="8dp" />
+            </LinearLayout>
+
+            <TextView style="@style/Caption" android:layout_marginTop="16dp" android:text="@string/disclaimer" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="horizontal">
+                <Button android:id="@+id/btnHow" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_how" android:textAllCaps="false" />
+                <Button android:id="@+id/btnImport" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_import" android:textAllCaps="false" />
+                <Button android:id="@+id/btnResearch" style="@style/Widget.Material3.Button.TextButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_research" android:textAllCaps="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- The one main action stays reachable at the bottom -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingLeft="20dp" android:paddingRight="20dp" android:paddingTop="8dp" android:paddingBottom="16dp">
+        <Button android:id="@+id/btnStart" style="@style/BigButton" android:text="@string/home_start" />
+    </LinearLayout>
+</LinearLayout>
