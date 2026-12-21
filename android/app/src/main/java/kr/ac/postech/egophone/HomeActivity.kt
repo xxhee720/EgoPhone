@@ -102,7 +102,9 @@ class HomeActivity : AppCompatActivity() {
         cardSelf.setBackgroundResource(if (profile == "self") R.drawable.bg_card_selected else R.drawable.bg_card)
         cardChild.setBackgroundResource(if (profile == "child") R.drawable.bg_card_selected else R.drawable.bg_card)
 
-        val siteIdx = prefs.getInt("fc_site", 0).coerceIn(0, Protocol.flipSites.size - 1)
+        // the back sites exist only in the caregiver mode
+        val siteMax = if (profile == "child") Protocol.flipSites.size else Protocol.SELF_SITES
+        val siteIdx = prefs.getInt("fc_site", 0).let { if (it in 0 until siteMax) it else 0 }
         val site = Protocol.flipSites[siteIdx].let { "${it.first}_${it.second}" }
         textTrendTitle.text = getString(R.string.home_trend_title, resources.getStringArray(R.array.site_labels)[siteIdx])
 

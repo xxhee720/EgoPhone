@@ -189,9 +189,12 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         // The body picture is how the place is chosen. A person checking themselves sees it as in a
         // mirror; a caregiver sees the child from the front.
         body.mirrored = !child
+        body.showBack = child                    // a caregiver can also reach the child's back
+        body.frontLabel = getString(R.string.body_front)
+        body.backLabel = getString(R.string.body_back)
         body.leftLabel = getString(R.string.side_left)
         body.rightLabel = getString(R.string.side_right)
-        body.selected = prefs.getInt("fc_site", 0).coerceIn(0, Protocol.flipSites.size - 1)
+        body.selected = prefs.getInt("fc_site", 0).let { if (it in 0 until body.siteCount) it else 0 }
         body.onSelect = { i -> showSite(i) }
         showSite(body.selected)
         spinTest.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
@@ -315,7 +318,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         textCountdown.text = ""
         progressTime.progress = 0
         render()
-        val line = getString(if (flipped) R.string.tts_f else if (child) R.string.tts_n_child else R.string.tts_n_self)
+        val line = if (flipped) getString(R.string.tts_f) else if (child) getString(R.string.tts_n_child, place()) else getString(R.string.tts_n_self)
         sayThen(line) { countdown(flipped) }
     }
 
@@ -570,7 +573,10 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
 
     private fun show(v: View, on: Boolean) { v.visibility = if (on) View.VISIBLE else View.GONE }
 
-    private fun siteIndex() = body.selected.coerceIn(0, Protocol.flipSites.size - 1)
+    private fun siteIndex() = body.selected.coerceIn(0, body.siteCount - 1)
+
+    /** "chest" or "back", for the instructions. */
+    private fun place() = getString(if (siteIndex() >= Protocol.SELF_SITES) R.string.place_back else R.string.place_chest)
 
     /** Name of the chosen place and how to find it on the body. */
     private fun showSite(i: Int) {
@@ -601,19 +607,20 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         show(panelResult, st == St.DONE)
 
         val bodyN = if (child) R.string.n_body_child else R.string.n_body_self
-        val bodyTurn = if (child) R.string.turn_body_child else R.string.turn_body_self
+        val bodyTurn = if (child) getString(R.string.turn_body_child, place()) else getString(R.string.turn_body_self)
+        guide.chestLabel = if (siteIndex() >= Protocol.SELF_SITES) getString(R.string.guide_back) else getString(R.string.guide_chest)
         val recTitle = if (child) R.string.rec_title_child else R.string.rec_title_self
         when (st) {
             St.SETUP -> { textTitle.setText(R.string.setup_title); textBody.setText(if (child) R.string.setup_body_child else R.string.setup_body_self) }
-            St.COUNT_N -> { textTitle.setText(if (child) R.string.n_title_child else R.string.n_title_self); textBody.setText(bodyN) }
+            St.COUNT_N -> { textTitle.text = if (child) getString(R.string.n_title_child, place()) else getString(R.string.n_title_self); textBody.setText(bodyN) }
             St.REC_N -> { textTitle.setText(recTitle); textBody.setText(bodyN) }
-            St.COUNT_F -> { textTitle.setText(R.string.count_title); textBody.setText(bodyTurn) }
-            St.REC_F -> { textTitle.setText(recTitle); textBody.setText(bodyTurn) }
+            St.COUNT_F -> { textTitle.setText(R.string.count_title); textBody.text = bodyTurn }
+            St.REC_F -> { textTitle.setText(recTitle); textBody.text = bodyTurn }
             St.CHECK_N, St.CHECK_F -> { textTitle.setText(R.string.analysing); textBody.text = "" }
             St.RETRY_N, St.RETRY_F -> { textTitle.setText(R.string.issue_title); textBody.text = issueText }
             St.TURN -> {
                 textTitle.setText(R.string.turn_title)
-                textBody.setText(bodyTurn)
+                textBody.text = bodyTurn
                 barAngle.progress = 0
                 align.set(0f, 0f, false, false)
                 textAngle.text = if (rotationSensor == null || refY == null) getString(R.string.turn_no_sensor) else getString(R.string.turn_far)

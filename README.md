@@ -29,7 +29,8 @@ personal baseline and result.
 - English by default, Korean when the phone is set to Korean.
 
 The child mode shortens the recording and leaves out the 100-200 Hz band (children's voices are
-higher). It has not been tested on children.
+higher). Because a caregiver holds the phone, it also offers two sites on the lower back, where
+the lower lobes are heard and which a person cannot reach alone. It has not been tested on children.
 
 Study protocol and analysis: `docs/flip_study.md`, `python -m egophone.flip <sessions> out/`.
 
