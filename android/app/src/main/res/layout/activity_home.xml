@@ -79,7 +79,7 @@
                     <TextView android:id="@+id/textStatusTitle" style="@style/Title" android:layout_width="0dp" android:layout_weight="1" android:text="@string/home_last_none" android:textSize="22sp" />
                 </LinearLayout>
                 <TextView android:id="@+id/textStatusDetail" style="@style/Body" android:text="@string/home_last_none_sub" android:textColor="@color/muted" />
-                <ProgressBar android:id="@+id/progressBaseline" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="14dp" android:max="3" android:progressTint="@color/teal" />
+                <ProgressBar android:id="@+id/progressBaseline" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="14dp" android:max="3" android:progressDrawable="@drawable/progress_teal" />
                 <TextView android:id="@+id/textBaseline" style="@style/Caption" android:layout_marginTop="6dp" />
             </LinearLayout>
 

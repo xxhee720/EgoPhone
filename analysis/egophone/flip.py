@@ -12,6 +12,9 @@ present, from the meta.json fields `orientation` / `condition` / `study_session`
     IN1 / EX1      "ee" right after a full inhale / after breathing out      (induced change)
     NL1 / LD1      no load / water bottle pressed on the chest               (induced change)
     BG-N, BG-F     silent background clip, normal / flipped
+    t1-N1, t1-F1   known mic change: same as s<k> but with tape over the bottom mic hole
+
+Recordings from different phones (meta.json "device") are analysed separately and compared.
 
 Signal model (all in dB, per frequency band)
 --------------------------------------------
@@ -29,6 +32,10 @@ What the script reports
 3. Induced changes (inhale/exhale, load/no load) against the smallest detectable change.
 4. Checks of the flip assumption: k should not depend on the site or on the vowel.
 5. Which bands can be trusted: mic-to-mic coherence and signal-to-background ratio.
+6. Known mic change (tape): the naive index should move, the flip-corrected one should not,
+   and the estimated k should take up the change. This is the direct test of the flip.
+7. Two phones on the same body: their naive gains differ by their mic mismatch; the
+   flip-corrected body path should agree better.
 """
 from __future__ import annotations
 
@@ -74,13 +81,14 @@ LEGACY = {f"p0{i}": ("0", "N", i) for i in (1, 2, 3)} | {f"p0{i}": ("0", "F", i 
 @dataclass
 class Clip:
     session: Session
-    kind: str            # "repeat" | "induced" | "background" | "other"
+    kind: str            # "repeat" | "kshift" | "induced" | "background" | "other"
     orient: str          # "N" or "F"
     cond: str            # "usual", "IN", "EX", "NL", "LD", "BG"
     study: str           # repeat-session id ("1", "2", ...) or "" for other kinds
     rep: int
     site: str
     task: str
+    device: str = "?"
     gains: dict = field(default_factory=dict)    # band -> dB (power ratio skin / air)
     gains_h1: dict = field(default_factory=dict)  # band -> dB (cross-spectrum estimate)
     coh: dict = field(default_factory=dict)      # band -> mean coherence
@@ -108,6 +116,9 @@ def parse_label(meta: dict) -> tuple[str, str, str, str, int]:
     m = re.fullmatch(r"[sS](\d+)[-_]?([NFnf])(\d*)", p)
     if m:
         return "repeat", m[2].upper(), "usual", m[1], int(m[3] or 1)
+    m = re.fullmatch(r"[tT](\d+)[-_]?([NFnf])(\d*)", p)
+    if m:
+        return "kshift", m[2].upper(), "tape", m[1], int(m[3] or 1)
     m = re.fullmatch(r"(IN|EX|NL|LD)[-_]?(\d*)", p, flags=re.I)
     if m:
         return "induced", "N", m[1].upper(), "", int(m[2] or 1)
@@ -161,7 +172,7 @@ def analyse_clip(s: Session) -> Clip | None:
     tail = int(0.2 * s.sr)
     skin, air = s.audio[:-tail, skin_ch], s.audio[:-tail, 1 - skin_ch]
     c = Clip(s, kind, orient, cond, study, rep, f"{s.meta.get('position', '?')}_{s.meta.get('side', '?')}",
-             str(s.meta.get("task", "?")))
+             str(s.meta.get("task", "?")), str(s.meta.get("device", "?")))
     c.clip_frac = float(np.mean(np.abs(s.audio) > 0.98))
     mask = np.ones(len(air), dtype=bool) if kind == "background" else active_mask(air, s.sr)
     c.voiced_s = float(mask.sum() / s.sr)
@@ -211,11 +222,12 @@ def boot_ratio(a, b, n_boot: int = 4000, seed: int = 0) -> tuple[float, float]:
     return float(np.percentile(out, 2.5)), float(np.percentile(out, 97.5))
 
 
-def session_table(clips: list[Clip], site: str, task: str, src: str = "gains") -> list[dict]:
-    """One row per repeat session at (site, task): N and F means, Hb, k, and the indices."""
+def session_table(clips: list[Clip], site: str, task: str, src: str = "gains", kind: str = "repeat",
+                  device: str | None = None) -> list[dict]:
+    """One row per session of `kind` at (site, task): N and F means, Hb, k, and the indices."""
     by = defaultdict(lambda: {"N": [], "F": []})
     for c in clips:
-        if c.kind == "repeat" and c.site == site and c.task == task:
+        if c.kind == kind and c.site == site and c.task == task and (device is None or c.device == device):
             by[c.study][c.orient].append(c)
     rows = []
     for study in sorted(by, key=lambda s: (len(s), s)):
@@ -235,6 +247,7 @@ def session_table(clips: list[Clip], site: str, task: str, src: str = "gains") -
             row[f"{name}_naive1"] = i_n[0]                       # one normal clip
             row[f"{name}_flip2"] = (i_n[0] + i_f[0]) / 2          # one normal + one flipped
             row[f"{name}_naive2"] = float(np.mean(i_n[:2])) if len(i_n) >= 2 else float("nan")
+            row[f"{name}_naive_all"] = float(np.mean(i_n))
             row[f"{name}_flip_all"] = (np.mean(i_n) + np.mean(i_f)) / 2
             row[f"{name}_k"] = (np.mean(i_n) - np.mean(i_f)) / 2
             # clip-to-clip noise inside the session (phone re-placed between clips)
@@ -304,6 +317,44 @@ def induced_table(clips: list[Clip], spread: dict, src: str = "gains") -> list[d
     return rows
 
 
+def kshift_table(ref_rows: list[dict], tape_rows: list[dict], spread: dict) -> list[dict]:
+    """Known mic change: each taped session against the mean of the usual sessions.
+
+    If the flip works, the change shows up in k and in the naive values, not in Hb.
+    """
+    out = []
+    if not ref_rows:
+        return out
+    ref = lambda key: float(np.mean([r[key] for r in ref_rows]))
+    for t in tape_rows:
+        row = {"study": t["study"], "bands": {}}
+        for b in BAND_KEYS:
+            row["bands"][b] = {"d_naive": t[f"N_{b}"] - ref(f"N_{b}"), "d_flip": t[f"Hb_{b}"] - ref(f"Hb_{b}"),
+                               "d_k": t[f"k_{b}"] - ref(f"k_{b}")}
+        for name in INDEX_DEFS:
+            row[name] = {"d_naive": t[f"{name}_naive_all"] - ref(f"{name}_naive_all"),
+                         "d_flip": t[f"{name}_flip_all"] - ref(f"{name}_flip_all"),
+                         "d_k": t[f"{name}_k"] - ref(f"{name}_k"),
+                         "sdc_naive": spread.get(name, {}).get("sdc_naive2", float("nan")),
+                         "sdc_flip": spread.get(name, {}).get("sdc_flip2", float("nan"))}
+        out.append(row)
+    return out
+
+
+def device_table(tables: dict[str, list[dict]]) -> dict:
+    """Two (or more) phones on the same site: mean naive gain and mean body path per band."""
+    out = {"devices": list(tables), "bands": {}, "index": {}}
+    for b in BAND_KEYS:
+        out["bands"][b] = {dev: {"naive": float(np.mean([r[f"N_{b}"] for r in rows])),
+                                 "flip": float(np.mean([r[f"Hb_{b}"] for r in rows])),
+                                 "k": float(np.mean([r[f"k_{b}"] for r in rows]))} for dev, rows in tables.items()}
+    for name in INDEX_DEFS:
+        out["index"][name] = {dev: {"naive": float(np.mean([r[f"{name}_naive_all"] for r in rows])),
+                                    "flip": float(np.mean([r[f"{name}_flip_all"] for r in rows])),
+                                    "n": len(rows)} for dev, rows in tables.items()}
+    return out
+
+
 def reliability(clips: list[Clip], site: str) -> dict:
     """Per band: mean coherence of normal clips and voice-to-background ratio per mic."""
     voiced = [c for c in clips if c.kind == "repeat" and c.orient == "N" and c.site == site and c.task == "ee"]
@@ -363,6 +414,8 @@ def fig_index(rows, spread, name, out: Path):
     for key, col, lab in ((f"{name}_naive2", CORAL, "Naive: 2 normal clips"), (f"{name}_flip2", TEAL, "Flip-corrected: 1 normal + 1 flipped")):
         v = np.array([r[key] for r in rows], float)
         ok = np.isfinite(v)
+        if not ok.any():        # e.g. sessions with a single normal clip have no 2-clip naive value
+            continue
         m, s = np.mean(v[ok]), sd(v[ok])
         ax.plot(x[ok], v[ok], "o-", color=col, lw=1.8, ms=6, label=f"{lab}   sd = {s:.2f} dB")
         lim = sdc(v[ok])
@@ -390,6 +443,36 @@ def fig_induced(ind, name, out: Path):
         ax.set_ylabel("Egophony index (dB)", color=MUTED)
         ax.set_title(f"{row['contrast']}: change = {r['delta_mean']:+.2f} dB", loc="left", color=INK, fontsize=11)
         _style(ax)
+    fig.savefig(out, dpi=200); plt.close(fig)
+
+
+def fig_kshift(rows, name, out: Path):
+    """Bars per taped session: change of the naive index, of the flip-corrected index, and of k."""
+    fig, ax = plt.subplots(figsize=(7, 3.8), constrained_layout=True)
+    x = np.arange(len(rows))
+    for off, key, col, lab in ((-0.26, "d_naive", CORAL, "Naive index"), (0.0, "d_flip", TEAL, "Flip-corrected index"),
+                               (0.26, "d_k", MINT, "Estimated mic mismatch k")):
+        ax.bar(x + off, [r[name][key] for r in rows], 0.24, color=col, label=lab)
+    lim = rows[0][name]["sdc_flip"]
+    if np.isfinite(lim):
+        ax.axhspan(-lim, lim, color=TEAL, alpha=0.08)
+    ax.axhline(0, color=MUTED, lw=0.8)
+    ax.set_xticks(x, [f"tape {r['study']}" for r in rows]); ax.set_ylabel("Change from usual sessions (dB)", color=MUTED)
+    ax.set_title("Known mic change (tape over the bottom mic)", loc="left", color=INK, fontsize=11)
+    ax.legend(frameon=False, fontsize=9); _style(ax)
+    fig.savefig(out, dpi=200); plt.close(fig)
+
+
+def fig_devices(dev, out: Path):
+    """Per band: naive gain and flip-corrected body path for each phone."""
+    x = np.arange(len(BAND_KEYS))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10, 3.8), constrained_layout=True, sharey=True)
+    for ax, key, title in ((a, "naive", "Naive: normal recording only"), (b, "flip", "Flip-corrected body path")):
+        for d_, col in zip(dev["devices"], (TEAL, CORAL, MINT)):
+            ax.plot(x, [dev["bands"][bk][d_][key] for bk in BAND_KEYS], "o-", color=col, lw=2, ms=6, label=d_)
+        ax.set_xticks(x, BAND_KEYS); ax.set_xlabel("Band (Hz)", color=MUTED)
+        ax.set_title(title, loc="left", color=INK, fontsize=11); _style(ax)
+    a.set_ylabel("Skin mic / air mic (dB)", color=MUTED); a.legend(frameon=False, fontsize=9)
     fig.savefig(out, dpi=200); plt.close(fig)
 
 
@@ -432,17 +515,37 @@ def run(root: str | Path, out: str | Path, main_site: str = "upper_chest_L") -> 
                        + [f"{c.index(n):.2f}" for n in INDEX_DEFS])
 
     res = {"n_clips": len(clips), "n_used": len(used), "main_site": main_site, "sites": {}}
-    combos = sorted({(c.site, c.task) for c in used if c.kind == "repeat"})
-    for site, task in combos:
-        rows = session_table(used, site, task)
+    # The phone with the most recordings is the main one; other phones get "@device" in their keys.
+    counts = defaultdict(int)
+    for c in used:
+        counts[c.device] += 1
+    devices = sorted(counts, key=lambda d_: -counts[d_])
+    main_dev = devices[0] if devices else "?"
+    res["devices"] = devices
+    slug = lambda t: re.sub(r"[^A-Za-z0-9]+", "-", t).strip("-")
+    combos = sorted({(c.site, c.task, c.device) for c in used if c.kind == "repeat"})
+    for site, task, dev in combos:
+        rows = session_table(used, site, task, device=dev)
         if not rows:
             continue
-        key = f"{site}/{task}"
+        key = f"{site}/{task}" + ("" if dev == main_dev else f"@{dev}")
+        tag = f"{site}_{task}" + ("" if dev == main_dev else f"_{slug(dev)}")
         res["sites"][key] = {"rows": rows, "spread": spread_summary(rows)}
-        fig_bands(rows, out / f"fig_bands_{site}_{task}.png", f"{site.replace('_', ' ')}, \"{task}\"")
+        fig_bands(rows, out / f"fig_bands_{tag}.png", f"{site.replace('_', ' ')}, \"{task}\"")
         for name in INDEX_DEFS:
-            fig_index(rows, res["sites"][key]["spread"], name, out / f"fig_{name}_{site}_{task}.png")
-    main = res["sites"].get(f"{main_site}/ee", {"spread": {}})
+            fig_index(rows, res["sites"][key]["spread"], name, out / f"fig_{name}_{tag}.png")
+    main = res["sites"].get(f"{main_site}/ee", {"spread": {}, "rows": []})
+    only_main = [c for c in used if c.device == main_dev]
+    res["kshift"] = kshift_table(main["rows"], session_table(only_main, main_site, "ee", kind="kshift"), main["spread"])
+    if res["kshift"]:
+        for name in INDEX_DEFS:
+            fig_kshift(res["kshift"], name, out / f"fig_kshift_{name}.png")
+    per_dev = {d_: session_table(used, main_site, "ee", device=d_) for d_ in devices}
+    per_dev = {d_: r for d_, r in per_dev.items() if r}
+    res["cross_device"] = device_table(per_dev) if len(per_dev) >= 2 else None
+    if res["cross_device"]:
+        fig_devices(res["cross_device"], out / "fig_devices.png")
+    used = only_main          # induced changes and band reliability are reported for the main phone
     res["induced"] = induced_table(used, main["spread"])
     if res["induced"]:
         for name in INDEX_DEFS:
@@ -483,6 +586,27 @@ def run(root: str | Path, out: str | Path, main_site: str = "upper_chest_L") -> 
                 L.append(f"- {row['contrast']} ({row['n_pairs']} pairs), {name}: change {_f(r['delta_mean'])} dB "
                          f"(sd {_f(r['delta_sd'])}), same direction in every pair: {r['same_sign']}; "
                          f"session SDC {_f(r['sdc_session'])} dB -> {verdict}.")
+        L.append("")
+    if res["kshift"]:
+        L += ["## Known mic change (tape over the bottom mic)", "",
+              "If the flip works, the change is in k and in the naive index, not in the flip-corrected index.", ""]
+        for row in res["kshift"]:
+            for name in INDEX_DEFS:
+                r = row[name]
+                L.append(f"- tape {row['study']}, {name}: naive {_f(r['d_naive'])} dB, flip-corrected {_f(r['d_flip'])} dB, "
+                         f"k {_f(r['d_k'])} dB (SDC of the flip-corrected index {_f(r['sdc_flip'])} dB).")
+        L.append("")
+    if res["cross_device"]:
+        cd = res["cross_device"]
+        L += ["## Two phones, same site", ""]
+        for name in INDEX_DEFS:
+            v = cd["index"][name]
+            L.append(f"- {name}: " + "; ".join(f"{d_}: naive {_f(x['naive'])} dB, flip-corrected {_f(x['flip'])} dB ({x['n']} sessions)"
+                                             for d_, x in v.items()))
+        L += ["", "| Band (Hz) | " + " | ".join(f"{d_} naive | {d_} Hb" for d_ in cd["devices"]) + " |",
+              "|---|" + "---|---|" * len(cd["devices"])]
+        for b in BAND_KEYS:
+            L.append(f"| {b} | " + " | ".join(f"{_f(cd['bands'][b][d_]['naive'])} | {_f(cd['bands'][b][d_]['flip'])}" for d_ in cd["devices"]) + " |")
         L.append("")
     L += ["## Band reliability (normal clips, main site)", "", "| Band (Hz) | Coherence | Skin-mic SNR (dB) | Air-mic SNR (dB) |", "|---|---|---|---|"]
     for b in BAND_KEYS:

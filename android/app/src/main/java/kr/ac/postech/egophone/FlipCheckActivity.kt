@@ -101,6 +101,9 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var textBody: TextView
     private lateinit var panelSetup: View
     private lateinit var spinSite: Spinner
+    private lateinit var body: BodyView
+    private lateinit var textSiteName: TextView
+    private lateinit var textSiteHint: TextView
     private lateinit var checkUsual: CheckBox
     private lateinit var spinTest: Spinner
     private lateinit var panelLive: View
@@ -147,6 +150,9 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         textBody = findViewById(R.id.textBody)
         panelSetup = findViewById(R.id.panelSetup)
         spinSite = findViewById(R.id.spinSite)
+        body = findViewById(R.id.body)
+        textSiteName = findViewById(R.id.textSiteName)
+        textSiteHint = findViewById(R.id.textSiteHint)
         checkUsual = findViewById(R.id.checkUsual)
         spinTest = findViewById(R.id.spinTest)
         panelLive = findViewById(R.id.panelLive)
@@ -169,7 +175,14 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
 
         spinSite.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
             resources.getStringArray(R.array.site_labels))
-        spinSite.setSelection(prefs.getInt("fc_site", 0).coerceIn(0, Protocol.flipSites.size - 1))
+        // The body picture is how the place is chosen. A person checking themselves sees it as in a
+        // mirror; a caregiver sees the child from the front.
+        body.mirrored = !child
+        body.leftLabel = getString(R.string.side_left)
+        body.rightLabel = getString(R.string.side_right)
+        body.selected = prefs.getInt("fc_site", 0).coerceIn(0, Protocol.flipSites.size - 1)
+        body.onSelect = { i -> showSite(i) }
+        showSite(body.selected)
         spinTest.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item,
             resources.getStringArray(R.array.test_labels))
         checkUsual.setText(if (child) R.string.check_usual_child else R.string.check_usual_self)
@@ -276,7 +289,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
 
     private fun begin() {
         if (!ensureMicPermission()) { textBody.setText(R.string.need_mic); return }
-        prefs.edit().putInt("fc_site", spinSite.selectedItemPosition).apply()
+        prefs.edit().putInt("fc_site", siteIndex()).apply()
         flipId = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
         startStep(false)
     }
@@ -312,7 +325,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun record(flipped: Boolean) {
-        val site = Protocol.flipSites[spinSite.selectedItemPosition]
+        val site = Protocol.flipSites[siteIndex()]
         val dir = store.newSessionDir("$profile-${if (flipped) "F" else "N"}", site.first, site.second, "ee")
         val err = recorder.start(source.second, Protocol.SAMPLE_RATE, true, File(dir, "audio.wav"), levelListener(flipped))
         if (err != null) {
@@ -417,7 +430,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
         val n = clipN ?: return
         val f = clipF ?: return
         val r = FlipAnalyzer.combine(n, f, child)
-        val site = Protocol.flipSites[spinSite.selectedItemPosition].let { "${it.first}_${it.second}" }
+        val site = Protocol.flipSites[siteIndex()].let { "${it.first}_${it.second}" }
         val entry = Entry(flipId, startWallN, profile, site, condition(), r.index, r.indexNaive, r.indexMismatch, "app")
         val all = history.add(entry)
         val v = Baseline.judge(all, entry)
@@ -512,6 +525,15 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
 
     private fun show(v: View, on: Boolean) { v.visibility = if (on) View.VISIBLE else View.GONE }
 
+    private fun siteIndex() = body.selected.coerceIn(0, Protocol.flipSites.size - 1)
+
+    /** Name of the chosen place and how to find it on the body. */
+    private fun showSite(i: Int) {
+        textSiteName.text = resources.getStringArray(R.array.site_labels)[i]
+        val how = resources.getStringArray(R.array.site_hints)[i]
+        textSiteHint.text = how + "\n" + getString(if (child) R.string.body_facing else R.string.body_mirror)
+    }
+
     private fun render() {
         val step = when (st) {
             St.SETUP -> 0
@@ -521,10 +543,11 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
             St.DONE -> 4
         }
         progressSteps.progress = step
-        textStepLabel.text = if (st == St.SETUP || st == St.DONE) "" else getString(R.string.step_label, if (step <= 1) 1 else 2, 2)
+        textStepLabel.text = if (st == St.SETUP || st == St.DONE) ""
+        else getString(R.string.step_label_site, if (step <= 1) 1 else 2, 2, resources.getStringArray(R.array.site_labels)[siteIndex()])
         guide.flipped = step == 2 || step == 3
         guide.showTurn = st == St.TURN
-        show(guide, st != St.DONE)
+        show(guide, st != St.DONE && st != St.SETUP)   // first screen: the body picture; then: how to hold the phone
         show(textTitle, st != St.DONE)
         show(textBody, st != St.DONE)
         show(panelSetup, st == St.SETUP)
@@ -569,7 +592,7 @@ class FlipCheckActivity : AppCompatActivity(), SensorEventListener {
 
     /** Same meta.json fields as the research recorder, plus the flip-check fields. */
     private fun writeMeta(dir: File, flipped: Boolean, res: AudioRecorder.Result?, rates: Map<String, Double>) {
-        val site = Protocol.flipSites[spinSite.selectedItemPosition]
+        val site = Protocol.flipSites[siteIndex()]
         val meta = JSONObject().apply {
             put("participant", "$profile-${if (flipped) "F" else "N"}")
             put("profile", profile)

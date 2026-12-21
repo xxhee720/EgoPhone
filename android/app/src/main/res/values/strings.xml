@@ -44,6 +44,17 @@
     <string name="setup_title">Get ready</string>
     <string name="setup_body_self">Sit in a quiet room and remove the phone case. You will say “ee” twice: first with the bottom edge of the phone on your chest, then with the top edge.</string>
     <string name="setup_body_child">Find a quiet room and remove the phone case. You hold the phone on your child\'s chest while your child says “ee”, twice.</string>
+    <string name="side_left">Left</string>
+    <string name="side_right">Right</string>
+    <string name="body_mirror">Shown as in a mirror. Tap a dot to choose the place.</string>
+    <string name="body_facing">Shown as you face your child. Tap a dot to choose the place.</string>
+    <string-array name="site_hints">
+        <item>Two finger-widths below the left collarbone</item>
+        <item>Two finger-widths below the right collarbone</item>
+        <item>Left side of the lower ribs, below the armpit</item>
+        <item>Right side of the lower ribs, below the armpit</item>
+    </string-array>
+    <string name="step_label_site">Step %1$d of %2$d · %3$s</string>
     <string name="label_site">Where is the phone placed?</string>
     <string name="check_usual_self">I feel as usual today</string>
     <string name="check_usual_child">My child seems as usual today</string>

@@ -58,3 +58,21 @@ Reading the result honestly:
   offset, such as automatic gain control) cancels in the index even without the flip; only a
   mismatch that tilts across frequency can be removed by it. Per-band gains benefit either way.
 - Sessions on the same day are sessions, not days. Day-to-day spread needs more days.
+
+## Does the flip really work? Two direct tests
+
+**C. Known mic change (tape).** Stick one layer of paper tape over the bottom mic hole and record
+`upper_chest` `L`, `ee`: `t1-N1`, `t1-F1`, `t1-N2`, `t1-F2`. Remove the tape. Do it right after
+a normal repeat session. The body did not change, only the mic did, so:
+
+- the naive index should move,
+- the estimated `k` should move by about the same amount,
+- the flip-corrected index should stay inside its SDC.
+
+**D. Two phones.** Install the app on a second Android phone, run Mic check there (source and
+bottom-mic channel), and record one repeat session on the same marks with the same codes
+(`s1-N1`, `s1-F1`, ...). The analysis separates phones by `device` in `meta.json`. The naive band
+gains of the two phones differ by their mic mismatch; the flip-corrected body path should agree
+better. If it does not, the assumption "same body path at both mic positions" fails on that phone.
+
+Outputs: `fig_kshift_*.png`, `fig_devices.png`, and the matching sections of `summary.md`.

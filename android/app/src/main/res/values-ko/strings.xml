@@ -39,6 +39,17 @@
     <string name="setup_title">준비</string>
     <string name="setup_body_self">조용한 방에 앉아 폰 케이스를 벗기세요. “이—” 소리를 두 번 냅니다. 처음에는 폰 아래쪽을, 다음에는 폰 위쪽을 가슴에 댑니다.</string>
     <string name="setup_body_child">조용한 방에서 폰 케이스를 벗기세요. 보호자가 아이 가슴에 폰을 대고, 아이가 “이—” 소리를 두 번 냅니다.</string>
+    <string name="side_left">왼쪽</string>
+    <string name="side_right">오른쪽</string>
+    <string name="body_mirror">거울을 보는 것처럼 그렸습니다. 점을 눌러 위치를 고르세요.</string>
+    <string name="body_facing">아이를 마주 본 모습입니다. 점을 눌러 위치를 고르세요.</string>
+    <string-array name="site_hints">
+        <item>왼쪽 쇄골에서 손가락 두 마디 아래</item>
+        <item>오른쪽 쇄골에서 손가락 두 마디 아래</item>
+        <item>왼쪽 겨드랑이 아래, 갈비뼈 아래쪽 옆구리</item>
+        <item>오른쪽 겨드랑이 아래, 갈비뼈 아래쪽 옆구리</item>
+    </string-array>
+    <string name="step_label_site">%2$d단계 중 %1$d단계 · %3$s</string>
     <string name="label_site">폰을 어디에 대나요?</string>
     <string name="check_usual_self">오늘 평소와 같은 컨디션입니다</string>
     <string name="check_usual_child">아이가 오늘 평소와 같아 보입니다</string>

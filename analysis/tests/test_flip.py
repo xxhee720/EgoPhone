@@ -27,7 +27,7 @@ def mic(x: np.ndarray, gain_db: float, tilt_db_per_oct: float) -> np.ndarray:
 
 
 def make_clip(root: Path, idx: int, participant: str, orient: str, cutoff: float, k_gain: float, k_tilt: float,
-              site=("upper_chest", "L"), task="ee", silent=False, seed=0):
+              site=("upper_chest", "L"), task="ee", silent=False, seed=0, device="phone A"):
     rng = np.random.default_rng(seed)
     dur = 9.0
     v = S.voice(SR, dur, f0=118 + rng.uniform(-6, 6), vowel=task if task in S.VOWELS else "ee",
@@ -43,7 +43,7 @@ def make_clip(root: Path, idx: int, participant: str, orient: str, cutoff: float
         bottom, top = mic(in_air, k_gain, k_tilt), through_body
     folder = root / f"20261221_{100000 + idx:06d}_{participant}_{site[0]}_{site[1]}_{task}"
     S.write_session(folder, SR, bottom, top, {"participant": participant, "position": site[0], "side": site[1],
-                                             "task": task, "chest_channel": 0})
+                                             "task": task, "chest_channel": 0, "device": device})
 
 
 def build(root: Path, tilt_jitter: float, n_sessions: int = 8, k_tilt: float = 0.8, seed: int = 0):
@@ -58,6 +58,15 @@ def build(root: Path, tilt_jitter: float, n_sessions: int = 8, k_tilt: float = 0
         for cond, cut in (("IN", 300), ("EX", 420), ("NL", 350), ("LD", 350)):
             i += 1
             make_clip(root, i, f"{cond}{r}", "N", cutoff=cut, k_gain=1.0, k_tilt=k_tilt, seed=2000 + i)
+    # known mic change: tape adds 2 dB per octave of tilt to the bottom mic
+    for lab in ("N1", "F1", "N2", "F2"):
+        i += 1
+        make_clip(root, i, f"t1-{lab}", lab[0], cutoff=350, k_gain=1.0, k_tilt=k_tilt + 2.0, seed=4000 + i)
+    # a second phone with a very different mic mismatch, on the same body
+    for s in (1, 2, 3):
+        for lab in ("N1", "F1"):
+            i += 1
+            make_clip(root, i, f"s{s}-{lab}", lab[0], cutoff=350, k_gain=-3.0, k_tilt=-1.5, seed=5000 + i, device="phone B")
     for lab in ("BG-N", "BG-F"):
         i += 1
         make_clip(root, i, lab, lab[-1], 350, 1.0, k_tilt, task="background", silent=True, seed=3000 + i)
@@ -81,6 +90,13 @@ def main():
         assert ind["IN"]["idx_low"]["delta_mean"] > 1.0 and ind["IN"]["idx_low"]["same_sign"]
         assert abs(ind["NL"]["idx_low"]["delta_mean"]) < 0.5          # nothing was changed -> no change found
         assert res["reliability"]["200-400"]["coherence"] > 0.8
+        t = res["kshift"][0]["idx_low"]
+        print(f"tape: naive {t['d_naive']:+.2f} dB, flip-corrected {t['d_flip']:+.2f} dB, k {t['d_k']:+.2f} dB")
+        assert abs(t["d_flip"]) < 0.6 and t["d_k"] > 1.5 and t["d_naive"] > 1.5
+        cd = res["cross_device"]["index"]["idx_low"]
+        gap_naive = abs(cd["phone A"]["naive"] - cd["phone B"]["naive"]); gap_flip = abs(cd["phone A"]["flip"] - cd["phone B"]["flip"])
+        print(f"two phones: naive differ by {gap_naive:.2f} dB, flip-corrected by {gap_flip:.2f} dB")
+        assert gap_flip < 0.5 * gap_naive
 
         # 2) the mismatch only wobbles as a flat gain -> the index should NOT need the flip
         root = Path(d) / "flat"; build(root, tilt_jitter=0.0)
